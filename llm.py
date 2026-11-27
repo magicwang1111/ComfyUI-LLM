@@ -193,7 +193,7 @@ def validate_common(provider, model, thinking_level, system_prompt, user_prompt,
     return spec
 
 
-def encode_single_image(image):
+def _image_batch_array(image):
     if hasattr(image, "detach"):
         array = image.detach().cpu().numpy()
     else:
@@ -201,11 +201,19 @@ def encode_single_image(image):
 
     if array.ndim != 4:
         raise ValueError("IMAGE input must be a ComfyUI image batch in BHWC format.")
+    return array
+
+
+def encode_single_image(image):
+    array = _image_batch_array(image)
     if array.shape[0] != 1:
         raise ValueError("Exactly one image is supported; provide an IMAGE batch of size 1.")
 
-    array = array[0]
-    if array.ndim != 3 or array.shape[-1] not in (3, 4):
+    return _encode_png(array[0])
+
+
+def _encode_png(array):
+    if array.shape[-1] not in (3, 4):
         raise ValueError("IMAGE input must have 3 RGB or 4 RGBA channels.")
 
     pixels = np.clip(array, 0.0, 1.0)
@@ -335,15 +343,12 @@ def build_claude_payload(model, thinking_level, system_prompt, user_prompt, imag
 def build_gemini_payload(model, thinking_level, system_prompt, user_prompt, image_b64=None):
     spec = validate_common("gemini", model, thinking_level, system_prompt, user_prompt)
     parts = [{"text": user_prompt}]
-    if image_b64:
-        parts.append(
-            {
-                "inlineData": {
-                    "mimeType": "image/png",
-                    "data": image_b64,
-                }
-            }
-        )
+    if isinstance(image_b64, str):
+        image_b64 = [image_b64] if image_b64 else []
+    parts.extend(
+        {"inlineData": {"mimeType": "image/png", "data": data}}
+        for data in (image_b64 or ())
+    )
 
     if "thinking_budgets" in spec:
         thinking_config = {"thinkingBudget": spec["thinking_budgets"][thinking_level]}
@@ -380,6 +385,17 @@ def build_qwen_payload(model, system_prompt, user_prompt):
 
 
 def build_request(provider, model, thinking_level, system_prompt, user_prompt, image=None):
+    if provider == "gemini":
+        validate_common(provider, model, thinking_level, system_prompt, user_prompt, image)
+        images_b64 = []
+        if image is not None:
+            batch = _image_batch_array(image)
+            if len(batch) == 0:
+                raise ValueError("IMAGE batch must contain at least one image.")
+            images_b64 = [_encode_png(frame) for frame in batch]
+        path = f"/gemini/v1beta/models/{quote(model, safe='')}:generateContent"
+        return path, build_gemini_payload(model, thinking_level, system_prompt, user_prompt, images_b64)
+
     image_b64 = encode_single_image(image) if image is not None else None
     if provider == "gpt":
         validate_common(provider, model, thinking_level, system_prompt, user_prompt, image)
@@ -395,11 +411,6 @@ def build_request(provider, model, thinking_level, system_prompt, user_prompt, i
         )
     if provider == "claude":
         return "/claude/v1/messages", build_claude_payload(
-            model, thinking_level, system_prompt, user_prompt, image_b64
-        )
-    if provider == "gemini":
-        path = f"/gemini/v1beta/models/{quote(model, safe='')}:generateContent"
-        return path, build_gemini_payload(
             model, thinking_level, system_prompt, user_prompt, image_b64
         )
     if provider == "qwen":

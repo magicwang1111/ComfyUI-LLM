@@ -1,8 +1,12 @@
 import asyncio
 import base64
+import io
 import unittest
 from pathlib import Path
 from unittest.mock import patch
+
+import numpy as np
+from PIL import Image
 
 from _loader import import_module
 from test_nodes import FakeClient
@@ -51,6 +55,26 @@ class VideoTests(unittest.TestCase):
         self.assertIn("产品资料", payload["systemInstruction"]["parts"][0]["text"])
         self.assertEqual(text, "final")
         self.assertTrue(client.closed)
+
+    def test_gemini_sends_each_image_in_batch_in_order(self):
+        images = np.eye(3, dtype=np.float32)[:, None, None, :]
+        for video in (None, FakeVideo()):
+            with self.subTest(video=video is not None):
+                client = FakeClient()
+                with patch.object(nodes, "create_runtime_client", return_value=client):
+                    text, _ = asyncio.run(nodes.GeminiLLMNode().generate(
+                        model="gemini-3.5-flash", user_prompt="describe",
+                        image=images, video=video,
+                    ))
+                parts = client.calls[0][2]["contents"][0]["parts"]
+                self.assertEqual(parts[0], {"text": "describe"})
+                expected = ["image/png"] * 3 + (["video/mp4"] if video else [])
+                self.assertEqual([part["inlineData"]["mimeType"] for part in parts[1:]], expected)
+                for part, color in zip(parts[1:4], images[:, 0, 0, :]):
+                    raw = base64.b64decode(part["inlineData"]["data"])
+                    with Image.open(io.BytesIO(raw)) as image:
+                        self.assertEqual(image.getpixel((0, 0)), tuple((color * 255).astype(int)))
+                self.assertEqual(text, "final")
 
     def test_custom_system_prompt_is_preserved(self):
         client = FakeClient()
