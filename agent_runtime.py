@@ -50,6 +50,10 @@ TEXT_ONLY_MARKERS = (
 )
 
 
+# Skills whose deliverable is always text (a video prompt), so no image artifact is required.
+TEXT_DELIVERY_SKILLS = frozenset({"fashion-drama-video-prompts", "video-to-prompt"})
+
+
 def wants_text_only(prompt):
     normalized = str(prompt or "").strip().lower()
     return any(marker in normalized for marker in TEXT_ONLY_MARKERS)
@@ -793,7 +797,7 @@ class AgentRuntime:
 
     async def execute(self, prompt, decision, image_paths):
         skill = self.registry.get(decision.skill_name)
-        text_only = wants_text_only(prompt)
+        text_only = wants_text_only(prompt) or skill.name in TEXT_DELIVERY_SKILLS
         video_delivery = skill.name == "tiktok-fashion-video" and not text_only
         delivery_mode = "text only" if text_only else ("video artifacts required" if video_delivery else "image artifacts required")
         required_image_tool = None if text_only or video_delivery else (

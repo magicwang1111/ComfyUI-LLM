@@ -1,0 +1,1580 @@
+{
+  "schema_version": 1,
+  "note": "四轮方向标题归档，包含相互重合的题材；源标题不是事实背书，不等于194条独立可分配脚本。primary_engine只用于找题，实际选稿仍读script-catalog并查跨产品占用。",
+  "batches": {
+    "A-44": "生活22+行业类型22",
+    "B-28": "十类货盘28",
+    "C-72": "十五类方向72",
+    "D-50": "八类方向50"
+  },
+  "engines": {
+    "E01": "被低估与能力证明",
+    "E02": "身份误认与揭晓",
+    "E03": "选择权与审美分歧",
+    "E04": "撞款、借衣与归属",
+    "E05": "期待落差与重新认识",
+    "E06": "具体任务与共同解决",
+    "E07": "个人边界与重新选择",
+    "E08": "关系试探与被认真记得",
+    "E09": "代际记忆与传承",
+    "E10": "群体位置与参与感",
+    "E11": "专业信息与真实证据",
+    "E12": "反常规则与另一种人生"
+  },
+  "directions": [
+    {
+      "id": "A-L01",
+      "batch": "A-44",
+      "title": "分手衣柜清理",
+      "primary_engine": "E07",
+      "existing_reference": "T-L01",
+      "topic_cluster": "E07"
+    },
+    {
+      "id": "A-L02",
+      "batch": "A-44",
+      "title": "三十岁第一天",
+      "primary_engine": "E07",
+      "existing_reference": "T-L02",
+      "topic_cluster": "E07"
+    },
+    {
+      "id": "A-L03",
+      "batch": "A-44",
+      "title": "妈妈也有自己的约会",
+      "primary_engine": "E07",
+      "existing_reference": "T-L03",
+      "topic_cluster": "E07"
+    },
+    {
+      "id": "A-L04",
+      "batch": "A-44",
+      "title": "告别讨好型衣橱",
+      "primary_engine": "E07",
+      "existing_reference": "T-L04",
+      "topic_cluster": "tryon-self-choice"
+    },
+    {
+      "id": "A-N07",
+      "batch": "A-44",
+      "title": "前任看见新选择",
+      "primary_engine": "E07",
+      "existing_reference": "T-N07",
+      "topic_cluster": "E07"
+    },
+    {
+      "id": "A-N12",
+      "batch": "A-44",
+      "title": "陪读妈妈重拾兴趣",
+      "primary_engine": "E07",
+      "existing_reference": "T-N12",
+      "topic_cluster": "E07"
+    },
+    {
+      "id": "A-N13",
+      "batch": "A-44",
+      "title": "离婚后的第一次自选",
+      "primary_engine": "E07",
+      "existing_reference": "T-N13",
+      "topic_cluster": "E07"
+    },
+    {
+      "id": "A-L05",
+      "batch": "A-44",
+      "title": "妈妈的旧衣箱",
+      "primary_engine": "E09",
+      "existing_reference": "T-L05",
+      "topic_cluster": "old-memory"
+    },
+    {
+      "id": "A-L06",
+      "batch": "A-44",
+      "title": "爸妈自己选出场服",
+      "primary_engine": "E03",
+      "existing_reference": "T-L06",
+      "topic_cluster": "E03"
+    },
+    {
+      "id": "A-L07",
+      "batch": "A-44",
+      "title": "姑嫂过年暗战",
+      "primary_engine": "E03",
+      "existing_reference": "T-L07",
+      "topic_cluster": "E03"
+    },
+    {
+      "id": "A-L08",
+      "batch": "A-44",
+      "title": "奶奶第一件卫衣",
+      "primary_engine": "E08",
+      "existing_reference": "T-L08",
+      "topic_cluster": "E08"
+    },
+    {
+      "id": "A-N14",
+      "batch": "A-44",
+      "title": "奶奶的裁缝铺",
+      "primary_engine": "E09",
+      "existing_reference": "T-N14",
+      "topic_cluster": "E09"
+    },
+    {
+      "id": "A-L09",
+      "batch": "A-44",
+      "title": "相亲穿搭军师",
+      "primary_engine": "E08",
+      "existing_reference": "T-L09",
+      "topic_cluster": "E08"
+    },
+    {
+      "id": "A-L10",
+      "batch": "A-44",
+      "title": "婚礼前的小考验",
+      "primary_engine": "E03",
+      "existing_reference": "T-L10",
+      "topic_cluster": "E03"
+    },
+    {
+      "id": "A-L11",
+      "batch": "A-44",
+      "title": "同居衣橱边界",
+      "primary_engine": "E03",
+      "existing_reference": "T-L11",
+      "topic_cluster": "E03"
+    },
+    {
+      "id": "A-L12",
+      "batch": "A-44",
+      "title": "前任婚礼的邀请",
+      "primary_engine": "E07",
+      "existing_reference": "T-L12",
+      "topic_cluster": "ex-wedding"
+    },
+    {
+      "id": "A-N05",
+      "batch": "A-44",
+      "title": "形象顾问与委托人",
+      "primary_engine": "E03",
+      "existing_reference": "T-N05",
+      "topic_cluster": "E03"
+    },
+    {
+      "id": "A-N06",
+      "batch": "A-44",
+      "title": "裁缝伴侣的心意",
+      "primary_engine": "E08",
+      "existing_reference": "T-N06",
+      "topic_cluster": "E08"
+    },
+    {
+      "id": "A-L13",
+      "batch": "A-44",
+      "title": "舞队团服之争",
+      "primary_engine": "E10",
+      "existing_reference": "T-L13",
+      "topic_cluster": "E10"
+    },
+    {
+      "id": "A-L14",
+      "batch": "A-44",
+      "title": "同学会换装局",
+      "primary_engine": "E01",
+      "existing_reference": "T-L14",
+      "topic_cluster": "reunion"
+    },
+    {
+      "id": "A-L15",
+      "batch": "A-44",
+      "title": "合租女孩的衣橱",
+      "primary_engine": "E06",
+      "existing_reference": "T-L15",
+      "topic_cluster": "E06"
+    },
+    {
+      "id": "A-L16",
+      "batch": "A-44",
+      "title": "第一次参加户外社群",
+      "primary_engine": "E10",
+      "existing_reference": "T-L16",
+      "topic_cluster": "E10"
+    },
+    {
+      "id": "A-L17",
+      "batch": "A-44",
+      "title": "汉服社的小事",
+      "primary_engine": "E10",
+      "existing_reference": "T-L17",
+      "topic_cluster": "hanfu"
+    },
+    {
+      "id": "A-L18",
+      "batch": "A-44",
+      "title": "退休后的第一次走秀",
+      "primary_engine": "E10",
+      "existing_reference": "T-L18",
+      "topic_cluster": "E10"
+    },
+    {
+      "id": "A-L19",
+      "batch": "A-44",
+      "title": "遛狗穿搭分歧",
+      "primary_engine": "E06",
+      "existing_reference": "T-L19",
+      "topic_cluster": "E06"
+    },
+    {
+      "id": "A-L20",
+      "batch": "A-44",
+      "title": "旅行衣橱",
+      "primary_engine": "E06",
+      "existing_reference": "T-L20",
+      "topic_cluster": "travel"
+    },
+    {
+      "id": "A-L21",
+      "batch": "A-44",
+      "title": "四季仪式感",
+      "primary_engine": "E08",
+      "existing_reference": "T-L21",
+      "topic_cluster": "E08"
+    },
+    {
+      "id": "A-L22",
+      "batch": "A-44",
+      "title": "搬家七次",
+      "primary_engine": "E09",
+      "existing_reference": "T-L22",
+      "topic_cluster": "E09"
+    },
+    {
+      "id": "A-N01",
+      "batch": "A-44",
+      "title": "柜姐的判断",
+      "primary_engine": "E01",
+      "existing_reference": "T-N01",
+      "topic_cluster": "E01"
+    },
+    {
+      "id": "A-N02",
+      "batch": "A-44",
+      "title": "被低估的设计者",
+      "primary_engine": "E01",
+      "existing_reference": "T-N02",
+      "topic_cluster": "E01"
+    },
+    {
+      "id": "A-N03",
+      "batch": "A-44",
+      "title": "婚礼形象选择",
+      "primary_engine": "E03",
+      "existing_reference": "T-N03",
+      "topic_cluster": "E03"
+    },
+    {
+      "id": "A-N04",
+      "batch": "A-44",
+      "title": "买手自己的选择",
+      "primary_engine": "E01",
+      "existing_reference": "T-N04",
+      "topic_cluster": "E01"
+    },
+    {
+      "id": "A-N15",
+      "batch": "A-44",
+      "title": "重回镜头的主播",
+      "primary_engine": "E01",
+      "existing_reference": "T-N15",
+      "topic_cluster": "E01"
+    },
+    {
+      "id": "A-N16",
+      "batch": "A-44",
+      "title": "直接但尊重的搭配师",
+      "primary_engine": "E03",
+      "existing_reference": "T-N16",
+      "topic_cluster": "E03"
+    },
+    {
+      "id": "A-N17",
+      "batch": "A-44",
+      "title": "制衣一线的细节",
+      "primary_engine": "E11",
+      "existing_reference": "T-N17",
+      "topic_cluster": "E11"
+    },
+    {
+      "id": "A-N21",
+      "batch": "A-44",
+      "title": "再次走进会议室",
+      "primary_engine": "E01",
+      "existing_reference": "T-N21",
+      "topic_cluster": "E01"
+    },
+    {
+      "id": "A-N22",
+      "batch": "A-44",
+      "title": "旧衣改造的分歧",
+      "primary_engine": "E03",
+      "existing_reference": "T-N22",
+      "topic_cluster": "old-memory"
+    },
+    {
+      "id": "A-N08",
+      "batch": "A-44",
+      "title": "古代手艺人来到现代",
+      "primary_engine": "E12",
+      "existing_reference": "T-N08",
+      "topic_cluster": "E12"
+    },
+    {
+      "id": "A-N09",
+      "batch": "A-44",
+      "title": "重新选择的一天",
+      "primary_engine": "E12",
+      "existing_reference": "T-N09",
+      "topic_cluster": "E12"
+    },
+    {
+      "id": "A-N10",
+      "batch": "A-44",
+      "title": "家族衣坊",
+      "primary_engine": "E09",
+      "existing_reference": "T-N10",
+      "topic_cluster": "E09"
+    },
+    {
+      "id": "A-N11",
+      "batch": "A-44",
+      "title": "穿书后的拒绝",
+      "primary_engine": "E12",
+      "existing_reference": "T-N11",
+      "topic_cluster": "E12"
+    },
+    {
+      "id": "A-N18",
+      "batch": "A-44",
+      "title": "衣橱的平行人生",
+      "primary_engine": "E12",
+      "existing_reference": "T-N18",
+      "topic_cluster": "E12"
+    },
+    {
+      "id": "A-N19",
+      "batch": "A-44",
+      "title": "看见衣服的故事",
+      "primary_engine": "E12",
+      "existing_reference": "T-N19",
+      "topic_cluster": "E12"
+    },
+    {
+      "id": "A-N20",
+      "batch": "A-44",
+      "title": "租衣任务",
+      "primary_engine": "E12",
+      "existing_reference": "T-N20",
+      "topic_cluster": "E12"
+    },
+    {
+      "id": "B-01",
+      "batch": "B-28",
+      "title": "柜姐逆袭打脸局",
+      "primary_engine": "E01",
+      "existing_reference": "CAT01",
+      "topic_cluster": "E01"
+    },
+    {
+      "id": "B-02",
+      "batch": "B-28",
+      "title": "裸辞女孩的面试衣橱",
+      "primary_engine": "E06",
+      "existing_reference": "CAT02",
+      "topic_cluster": "interview"
+    },
+    {
+      "id": "B-03",
+      "batch": "B-28",
+      "title": "实习生隐形规则",
+      "primary_engine": "E01",
+      "existing_reference": "CAT03",
+      "topic_cluster": "E01"
+    },
+    {
+      "id": "B-04",
+      "batch": "B-28",
+      "title": "织造世家传人",
+      "primary_engine": "E09",
+      "existing_reference": "CAT04",
+      "topic_cluster": "E09"
+    },
+    {
+      "id": "B-05",
+      "batch": "B-28",
+      "title": "新中式上班女孩",
+      "primary_engine": "E03",
+      "existing_reference": "CAT05",
+      "topic_cluster": "new-chinese"
+    },
+    {
+      "id": "B-06",
+      "batch": "B-28",
+      "title": "婚纱选新中式还是白纱",
+      "primary_engine": "E03",
+      "existing_reference": "CAT06",
+      "topic_cluster": "new-chinese"
+    },
+    {
+      "id": "B-07",
+      "batch": "B-28",
+      "title": "140斤的我偏要穿裙子",
+      "primary_engine": "E07",
+      "existing_reference": "CAT07",
+      "topic_cluster": "E07"
+    },
+    {
+      "id": "B-08",
+      "batch": "B-28",
+      "title": "大码主播的诞生",
+      "primary_engine": "E01",
+      "existing_reference": "CAT08",
+      "topic_cluster": "body-fit"
+    },
+    {
+      "id": "B-09",
+      "batch": "B-28",
+      "title": "闺蜜的尺码战争",
+      "primary_engine": "E03",
+      "existing_reference": "CAT09",
+      "topic_cluster": "E03"
+    },
+    {
+      "id": "B-10",
+      "batch": "B-28",
+      "title": "同袍社团逆袭",
+      "primary_engine": "E10",
+      "existing_reference": "CAT10",
+      "topic_cluster": "hanfu"
+    },
+    {
+      "id": "B-11",
+      "batch": "B-28",
+      "title": "穿汉服摆摊女孩",
+      "primary_engine": "E10",
+      "existing_reference": "CAT11",
+      "topic_cluster": "hanfu"
+    },
+    {
+      "id": "B-12",
+      "batch": "B-28",
+      "title": "汉服体验馆打工记",
+      "primary_engine": "E03",
+      "existing_reference": "CAT12",
+      "topic_cluster": "hanfu"
+    },
+    {
+      "id": "B-13",
+      "batch": "B-28",
+      "title": "给妈买衣服的女儿",
+      "primary_engine": "E03",
+      "existing_reference": "CAT13",
+      "topic_cluster": "parent-gift"
+    },
+    {
+      "id": "B-14",
+      "batch": "B-28",
+      "title": "退休阿姨模特队",
+      "primary_engine": "E10",
+      "existing_reference": "CAT14",
+      "topic_cluster": "E10"
+    },
+    {
+      "id": "B-15",
+      "batch": "B-28",
+      "title": "妈妈的第一次直播",
+      "primary_engine": "E01",
+      "existing_reference": "CAT15",
+      "topic_cluster": "E01"
+    },
+    {
+      "id": "B-16",
+      "batch": "B-28",
+      "title": "幼儿园穿搭鄙视链",
+      "primary_engine": "E03",
+      "existing_reference": "CAT16",
+      "topic_cluster": "E03"
+    },
+    {
+      "id": "B-17",
+      "batch": "B-28",
+      "title": "离异家庭的亲子装",
+      "primary_engine": "E08",
+      "existing_reference": "CAT17",
+      "topic_cluster": "E08"
+    },
+    {
+      "id": "B-18",
+      "batch": "B-28",
+      "title": "二孩妈妈的姐弟穿搭",
+      "primary_engine": "E06",
+      "existing_reference": "CAT18",
+      "topic_cluster": "E06"
+    },
+    {
+      "id": "B-19",
+      "batch": "B-28",
+      "title": "骑行女孩进化史",
+      "primary_engine": "E10",
+      "existing_reference": "CAT19",
+      "topic_cluster": "E10"
+    },
+    {
+      "id": "B-20",
+      "batch": "B-28",
+      "title": "露营社交局",
+      "primary_engine": "E10",
+      "existing_reference": "CAT20",
+      "topic_cluster": "E10"
+    },
+    {
+      "id": "B-21",
+      "batch": "B-28",
+      "title": "健身房穿搭自卑症",
+      "primary_engine": "E07",
+      "existing_reference": "CAT21",
+      "topic_cluster": "E07"
+    },
+    {
+      "id": "B-22",
+      "batch": "B-28",
+      "title": "独居女孩的深夜仪式感",
+      "primary_engine": "E08",
+      "existing_reference": "CAT22",
+      "topic_cluster": "sleepwear"
+    },
+    {
+      "id": "B-23",
+      "batch": "B-28",
+      "title": "居家办公穿搭自救",
+      "primary_engine": "E07",
+      "existing_reference": "CAT23",
+      "topic_cluster": "sleepwear"
+    },
+    {
+      "id": "B-24",
+      "batch": "B-28",
+      "title": "改造直男男友",
+      "primary_engine": "E03",
+      "existing_reference": "CAT24",
+      "topic_cluster": "mens-styling"
+    },
+    {
+      "id": "B-25",
+      "batch": "B-28",
+      "title": "西装裁缝的生意",
+      "primary_engine": "E08",
+      "existing_reference": "CAT25",
+      "topic_cluster": "E08"
+    },
+    {
+      "id": "B-26",
+      "batch": "B-28",
+      "title": "爸爸的衣柜只有黑灰",
+      "primary_engine": "E08",
+      "existing_reference": "CAT26",
+      "topic_cluster": "E08"
+    },
+    {
+      "id": "B-27",
+      "batch": "B-28",
+      "title": "婚纱店店员见闻录",
+      "primary_engine": "E09",
+      "existing_reference": "CAT27",
+      "topic_cluster": "E09"
+    },
+    {
+      "id": "B-28",
+      "batch": "B-28",
+      "title": "前女友的婚纱",
+      "primary_engine": "E03",
+      "existing_reference": "CAT28",
+      "topic_cluster": "E03"
+    },
+    {
+      "id": "C-01",
+      "batch": "C-72",
+      "title": "素人改造",
+      "primary_engine": "E01",
+      "existing_reference": null,
+      "topic_cluster": "E01"
+    },
+    {
+      "id": "C-02",
+      "batch": "C-72",
+      "title": "同学聚会",
+      "primary_engine": "E01",
+      "existing_reference": null,
+      "topic_cluster": "reunion"
+    },
+    {
+      "id": "C-03",
+      "batch": "C-72",
+      "title": "前任婚礼",
+      "primary_engine": "E07",
+      "existing_reference": null,
+      "topic_cluster": "ex-wedding"
+    },
+    {
+      "id": "C-04",
+      "batch": "C-72",
+      "title": "柜姐看人下菜",
+      "primary_engine": "E02",
+      "existing_reference": null,
+      "topic_cluster": "E02"
+    },
+    {
+      "id": "C-05",
+      "batch": "C-72",
+      "title": "亲戚攀比",
+      "primary_engine": "E03",
+      "existing_reference": null,
+      "topic_cluster": "E03"
+    },
+    {
+      "id": "C-06",
+      "batch": "C-72",
+      "title": "职场小透明",
+      "primary_engine": "E01",
+      "existing_reference": null,
+      "topic_cluster": "E01"
+    },
+    {
+      "id": "C-07",
+      "batch": "C-72",
+      "title": "老公改造计划",
+      "primary_engine": "E03",
+      "existing_reference": null,
+      "topic_cluster": "mens-styling"
+    },
+    {
+      "id": "C-08",
+      "batch": "C-72",
+      "title": "相亲对照实验",
+      "primary_engine": "E05",
+      "existing_reference": null,
+      "topic_cluster": "E05"
+    },
+    {
+      "id": "C-09",
+      "batch": "C-72",
+      "title": "婆媳审美大战",
+      "primary_engine": "E03",
+      "existing_reference": null,
+      "topic_cluster": "E03"
+    },
+    {
+      "id": "C-10",
+      "batch": "C-72",
+      "title": "男友选衣挑战",
+      "primary_engine": "E05",
+      "existing_reference": null,
+      "topic_cluster": "E05"
+    },
+    {
+      "id": "C-11",
+      "batch": "C-72",
+      "title": "闺蜜撞衫",
+      "primary_engine": "E04",
+      "existing_reference": null,
+      "topic_cluster": "outfit-collision"
+    },
+    {
+      "id": "C-12",
+      "batch": "C-72",
+      "title": "异地恋见面",
+      "primary_engine": "E08",
+      "existing_reference": null,
+      "topic_cluster": "E08"
+    },
+    {
+      "id": "C-13",
+      "batch": "C-72",
+      "title": "微胖女生",
+      "primary_engine": "E07",
+      "existing_reference": null,
+      "topic_cluster": "body-fit"
+    },
+    {
+      "id": "C-14",
+      "batch": "C-72",
+      "title": "小个子逆袭",
+      "primary_engine": "E03",
+      "existing_reference": null,
+      "topic_cluster": "body-fit"
+    },
+    {
+      "id": "C-15",
+      "batch": "C-72",
+      "title": "梨形身材",
+      "primary_engine": "E03",
+      "existing_reference": null,
+      "topic_cluster": "body-fit"
+    },
+    {
+      "id": "C-16",
+      "batch": "C-72",
+      "title": "大码女孩自信",
+      "primary_engine": "E07",
+      "existing_reference": null,
+      "topic_cluster": "body-fit"
+    },
+    {
+      "id": "C-17",
+      "batch": "C-72",
+      "title": "产后妈妈",
+      "primary_engine": "E07",
+      "existing_reference": null,
+      "topic_cluster": "E07"
+    },
+    {
+      "id": "C-18",
+      "batch": "C-72",
+      "title": "中年少女感",
+      "primary_engine": "E04",
+      "existing_reference": null,
+      "topic_cluster": "mother-young"
+    },
+    {
+      "id": "C-19",
+      "batch": "C-72",
+      "title": "面试战袍",
+      "primary_engine": "E06",
+      "existing_reference": null,
+      "topic_cluster": "interview"
+    },
+    {
+      "id": "C-20",
+      "batch": "C-72",
+      "title": "通勤一周",
+      "primary_engine": "E06",
+      "existing_reference": null,
+      "topic_cluster": "E06"
+    },
+    {
+      "id": "C-21",
+      "batch": "C-72",
+      "title": "见大客户",
+      "primary_engine": "E01",
+      "existing_reference": null,
+      "topic_cluster": "E01"
+    },
+    {
+      "id": "C-22",
+      "batch": "C-72",
+      "title": "撞衫女上司",
+      "primary_engine": "E04",
+      "existing_reference": null,
+      "topic_cluster": "outfit-collision"
+    },
+    {
+      "id": "C-23",
+      "batch": "C-72",
+      "title": "升职前后",
+      "primary_engine": "E01",
+      "existing_reference": null,
+      "topic_cluster": "E01"
+    },
+    {
+      "id": "C-24",
+      "batch": "C-72",
+      "title": "隐藏富婆",
+      "primary_engine": "E02",
+      "existing_reference": null,
+      "topic_cluster": "E02"
+    },
+    {
+      "id": "C-25",
+      "batch": "C-72",
+      "title": "霸总包场",
+      "primary_engine": "E08",
+      "existing_reference": null,
+      "topic_cluster": "E08"
+    },
+    {
+      "id": "C-26",
+      "batch": "C-72",
+      "title": "明星平替",
+      "primary_engine": "E11",
+      "existing_reference": null,
+      "topic_cluster": "E11"
+    },
+    {
+      "id": "C-27",
+      "batch": "C-72",
+      "title": "装穷测试",
+      "primary_engine": "E02",
+      "existing_reference": null,
+      "topic_cluster": "fabric-test"
+    },
+    {
+      "id": "C-28",
+      "batch": "C-72",
+      "title": "试衣间灰姑娘",
+      "primary_engine": "E03",
+      "existing_reference": null,
+      "topic_cluster": "E03"
+    },
+    {
+      "id": "C-29",
+      "batch": "C-72",
+      "title": "买家秀vs卖家秀",
+      "primary_engine": "E05",
+      "existing_reference": null,
+      "topic_cluster": "E05"
+    },
+    {
+      "id": "C-30",
+      "batch": "C-72",
+      "title": "一件衣服N种穿法",
+      "primary_engine": "E06",
+      "existing_reference": null,
+      "topic_cluster": "E06"
+    },
+    {
+      "id": "C-31",
+      "batch": "C-72",
+      "title": "偷穿姐姐衣服",
+      "primary_engine": "E04",
+      "existing_reference": null,
+      "topic_cluster": "E04"
+    },
+    {
+      "id": "C-32",
+      "batch": "C-72",
+      "title": "穿搭翻车合集",
+      "primary_engine": "E05",
+      "existing_reference": null,
+      "topic_cluster": "E05"
+    },
+    {
+      "id": "C-33",
+      "batch": "C-72",
+      "title": "男人买衣服",
+      "primary_engine": "E06",
+      "existing_reference": null,
+      "topic_cluster": "E06"
+    },
+    {
+      "id": "C-34",
+      "batch": "C-72",
+      "title": "服装厂老板娘",
+      "primary_engine": "E11",
+      "existing_reference": null,
+      "topic_cluster": "factory-facts"
+    },
+    {
+      "id": "C-35",
+      "batch": "C-72",
+      "title": "档口拿货",
+      "primary_engine": "E11",
+      "existing_reference": null,
+      "topic_cluster": "factory-facts"
+    },
+    {
+      "id": "C-36",
+      "batch": "C-72",
+      "title": "清仓大战",
+      "primary_engine": "E11",
+      "existing_reference": null,
+      "topic_cluster": "clearance"
+    },
+    {
+      "id": "C-37",
+      "batch": "C-72",
+      "title": "设计师维权",
+      "primary_engine": "E11",
+      "existing_reference": null,
+      "topic_cluster": "E11"
+    },
+    {
+      "id": "C-38",
+      "batch": "C-72",
+      "title": "直播间砍价",
+      "primary_engine": "E11",
+      "existing_reference": null,
+      "topic_cluster": "E11"
+    },
+    {
+      "id": "C-39",
+      "batch": "C-72",
+      "title": "给妈妈买新衣",
+      "primary_engine": "E08",
+      "existing_reference": null,
+      "topic_cluster": "parent-gift"
+    },
+    {
+      "id": "C-40",
+      "batch": "C-72",
+      "title": "女儿改造爸爸",
+      "primary_engine": "E08",
+      "existing_reference": null,
+      "topic_cluster": "E08"
+    },
+    {
+      "id": "C-41",
+      "batch": "C-72",
+      "title": "第一份工资",
+      "primary_engine": "E08",
+      "existing_reference": null,
+      "topic_cluster": "E08"
+    },
+    {
+      "id": "C-42",
+      "batch": "C-72",
+      "title": "婚纱遗憾",
+      "primary_engine": "E09",
+      "existing_reference": null,
+      "topic_cluster": "E09"
+    },
+    {
+      "id": "C-43",
+      "batch": "C-72",
+      "title": "旧衣传承",
+      "primary_engine": "E09",
+      "existing_reference": null,
+      "topic_cluster": "old-memory"
+    },
+    {
+      "id": "C-44",
+      "batch": "C-72",
+      "title": "神秘快递",
+      "primary_engine": "E05",
+      "existing_reference": null,
+      "topic_cluster": "E05"
+    },
+    {
+      "id": "C-45",
+      "batch": "C-72",
+      "title": "谁动了我的衣服",
+      "primary_engine": "E04",
+      "existing_reference": null,
+      "topic_cluster": "E04"
+    },
+    {
+      "id": "C-46",
+      "batch": "C-72",
+      "title": "9.9vs999盲测",
+      "primary_engine": "E11",
+      "existing_reference": null,
+      "topic_cluster": "fabric-test"
+    },
+    {
+      "id": "C-47",
+      "batch": "C-72",
+      "title": "试衣间人间观察",
+      "primary_engine": "E02",
+      "existing_reference": null,
+      "topic_cluster": "E02"
+    },
+    {
+      "id": "C-48",
+      "batch": "C-72",
+      "title": "穿越穿搭",
+      "primary_engine": "E12",
+      "existing_reference": null,
+      "topic_cluster": "E12"
+    },
+    {
+      "id": "C-49",
+      "batch": "C-72",
+      "title": "妈妈年轻时",
+      "primary_engine": "E09",
+      "existing_reference": null,
+      "topic_cluster": "old-memory"
+    },
+    {
+      "id": "C-50",
+      "batch": "C-72",
+      "title": "新中式混搭",
+      "primary_engine": "E03",
+      "existing_reference": null,
+      "topic_cluster": "new-chinese"
+    },
+    {
+      "id": "C-51",
+      "batch": "C-72",
+      "title": "年代剧复刻",
+      "primary_engine": "E12",
+      "existing_reference": null,
+      "topic_cluster": "E12"
+    },
+    {
+      "id": "C-52",
+      "batch": "C-72",
+      "title": "校服改造",
+      "primary_engine": "E03",
+      "existing_reference": null,
+      "topic_cluster": "E03"
+    },
+    {
+      "id": "C-53",
+      "batch": "C-72",
+      "title": "毕业舞会",
+      "primary_engine": "E06",
+      "existing_reference": null,
+      "topic_cluster": "E06"
+    },
+    {
+      "id": "C-54",
+      "batch": "C-72",
+      "title": "校花之争",
+      "primary_engine": "E10",
+      "existing_reference": null,
+      "topic_cluster": "E10"
+    },
+    {
+      "id": "C-55",
+      "batch": "C-72",
+      "title": "开学第一天",
+      "primary_engine": "E06",
+      "existing_reference": null,
+      "topic_cluster": "E06"
+    },
+    {
+      "id": "C-56",
+      "batch": "C-72",
+      "title": "100元穿一周",
+      "primary_engine": "E06",
+      "existing_reference": null,
+      "topic_cluster": "budget"
+    },
+    {
+      "id": "C-57",
+      "batch": "C-72",
+      "title": "盲盒穿搭",
+      "primary_engine": "E05",
+      "existing_reference": null,
+      "topic_cluster": "blind-box"
+    },
+    {
+      "id": "C-58",
+      "batch": "C-72",
+      "title": "粉丝投稿改造",
+      "primary_engine": "E03",
+      "existing_reference": null,
+      "topic_cluster": "E03"
+    },
+    {
+      "id": "C-59",
+      "batch": "C-72",
+      "title": "胶囊衣橱",
+      "primary_engine": "E06",
+      "existing_reference": null,
+      "topic_cluster": "E06"
+    },
+    {
+      "id": "C-60",
+      "batch": "C-72",
+      "title": "路人实测",
+      "primary_engine": "E11",
+      "existing_reference": null,
+      "topic_cluster": "fabric-test"
+    },
+    {
+      "id": "C-61",
+      "batch": "C-72",
+      "title": "过年回乡战袍",
+      "primary_engine": "E03",
+      "existing_reference": null,
+      "topic_cluster": "E03"
+    },
+    {
+      "id": "C-62",
+      "batch": "C-72",
+      "title": "情人节约会装",
+      "primary_engine": "E08",
+      "existing_reference": null,
+      "topic_cluster": "E08"
+    },
+    {
+      "id": "C-63",
+      "batch": "C-72",
+      "title": "换季焦虑",
+      "primary_engine": "E06",
+      "existing_reference": null,
+      "topic_cluster": "E06"
+    },
+    {
+      "id": "C-64",
+      "batch": "C-72",
+      "title": "度假音乐节",
+      "primary_engine": "E06",
+      "existing_reference": null,
+      "topic_cluster": "travel"
+    },
+    {
+      "id": "C-65",
+      "batch": "C-72",
+      "title": "服装店老板娘日常",
+      "primary_engine": "E02",
+      "existing_reference": null,
+      "topic_cluster": "E02"
+    },
+    {
+      "id": "C-66",
+      "batch": "C-72",
+      "title": "柜姐日记",
+      "primary_engine": "E02",
+      "existing_reference": null,
+      "topic_cluster": "E02"
+    },
+    {
+      "id": "C-67",
+      "batch": "C-72",
+      "title": "博主翻车日常",
+      "primary_engine": "E05",
+      "existing_reference": null,
+      "topic_cluster": "E05"
+    },
+    {
+      "id": "C-68",
+      "batch": "C-72",
+      "title": "驿站视角",
+      "primary_engine": "E02",
+      "existing_reference": null,
+      "topic_cluster": "E02"
+    },
+    {
+      "id": "C-69",
+      "batch": "C-72",
+      "title": "身材焦虑反击",
+      "primary_engine": "E07",
+      "existing_reference": null,
+      "topic_cluster": "E07"
+    },
+    {
+      "id": "C-70",
+      "batch": "C-72",
+      "title": "年龄自由",
+      "primary_engine": "E07",
+      "existing_reference": null,
+      "topic_cluster": "tryon-self-choice"
+    },
+    {
+      "id": "C-71",
+      "batch": "C-72",
+      "title": "穿衣自由",
+      "primary_engine": "E07",
+      "existing_reference": null,
+      "topic_cluster": "tryon-self-choice"
+    },
+    {
+      "id": "C-72",
+      "batch": "C-72",
+      "title": "悦己消费",
+      "primary_engine": "E07",
+      "existing_reference": null,
+      "topic_cluster": "tryon-self-choice"
+    },
+    {
+      "id": "D-01",
+      "batch": "D-50",
+      "title": "柜姐狗眼看人低",
+      "primary_engine": "E02",
+      "existing_reference": null,
+      "topic_cluster": "E02"
+    },
+    {
+      "id": "D-02",
+      "batch": "D-50",
+      "title": "前任婚礼战袍",
+      "primary_engine": "E07",
+      "existing_reference": null,
+      "topic_cluster": "ex-wedding"
+    },
+    {
+      "id": "D-03",
+      "batch": "D-50",
+      "title": "同学会碾压",
+      "primary_engine": "E01",
+      "existing_reference": null,
+      "topic_cluster": "reunion"
+    },
+    {
+      "id": "D-04",
+      "batch": "D-50",
+      "title": "过年亲戚审视",
+      "primary_engine": "E03",
+      "existing_reference": null,
+      "topic_cluster": "E03"
+    },
+    {
+      "id": "D-05",
+      "batch": "D-50",
+      "title": "相亲反转",
+      "primary_engine": "E05",
+      "existing_reference": null,
+      "topic_cluster": "E05"
+    },
+    {
+      "id": "D-06",
+      "batch": "D-50",
+      "title": "职场小透明逆袭",
+      "primary_engine": "E01",
+      "existing_reference": null,
+      "topic_cluster": "E01"
+    },
+    {
+      "id": "D-07",
+      "batch": "D-50",
+      "title": "塑料闺蜜较劲",
+      "primary_engine": "E03",
+      "existing_reference": null,
+      "topic_cluster": "E03"
+    },
+    {
+      "id": "D-08",
+      "batch": "D-50",
+      "title": "隐藏富婆装穷",
+      "primary_engine": "E02",
+      "existing_reference": null,
+      "topic_cluster": "E02"
+    },
+    {
+      "id": "D-09",
+      "batch": "D-50",
+      "title": "档口老板娘亲测",
+      "primary_engine": "E11",
+      "existing_reference": null,
+      "topic_cluster": "factory-facts"
+    },
+    {
+      "id": "D-10",
+      "batch": "D-50",
+      "title": "50岁妈妈穿女儿衣服",
+      "primary_engine": "E04",
+      "existing_reference": null,
+      "topic_cluster": "mother-young"
+    },
+    {
+      "id": "D-11",
+      "batch": "D-50",
+      "title": "母女互换衣橱",
+      "primary_engine": "E04",
+      "existing_reference": null,
+      "topic_cluster": "E04"
+    },
+    {
+      "id": "D-12",
+      "batch": "D-50",
+      "title": "直男改造计划",
+      "primary_engine": "E03",
+      "existing_reference": null,
+      "topic_cluster": "mens-styling"
+    },
+    {
+      "id": "D-13",
+      "batch": "D-50",
+      "title": "素人街头改造",
+      "primary_engine": "E01",
+      "existing_reference": null,
+      "topic_cluster": "E01"
+    },
+    {
+      "id": "D-14",
+      "batch": "D-50",
+      "title": "职业装反差",
+      "primary_engine": "E02",
+      "existing_reference": null,
+      "topic_cluster": "E02"
+    },
+    {
+      "id": "D-15",
+      "batch": "D-50",
+      "title": "反串测评",
+      "primary_engine": "E03",
+      "existing_reference": null,
+      "topic_cluster": "E03"
+    },
+    {
+      "id": "D-16",
+      "batch": "D-50",
+      "title": "微胖视觉减重",
+      "primary_engine": "E07",
+      "existing_reference": null,
+      "topic_cluster": "body-fit"
+    },
+    {
+      "id": "D-17",
+      "batch": "D-50",
+      "title": "小个子增高术",
+      "primary_engine": "E03",
+      "existing_reference": null,
+      "topic_cluster": "body-fit"
+    },
+    {
+      "id": "D-18",
+      "batch": "D-50",
+      "title": "梨形遮胯",
+      "primary_engine": "E03",
+      "existing_reference": null,
+      "topic_cluster": "body-fit"
+    },
+    {
+      "id": "D-19",
+      "batch": "D-50",
+      "title": "产后遮肚",
+      "primary_engine": "E07",
+      "existing_reference": null,
+      "topic_cluster": "body-fit"
+    },
+    {
+      "id": "D-20",
+      "batch": "D-50",
+      "title": "大码女孩心酸",
+      "primary_engine": "E07",
+      "existing_reference": null,
+      "topic_cluster": "body-fit"
+    },
+    {
+      "id": "D-21",
+      "batch": "D-50",
+      "title": "平胸大胸烦恼",
+      "primary_engine": "E03",
+      "existing_reference": null,
+      "topic_cluster": "body-fit"
+    },
+    {
+      "id": "D-22",
+      "batch": "D-50",
+      "title": "腿型矫正穿搭",
+      "primary_engine": "E03",
+      "existing_reference": null,
+      "topic_cluster": "body-fit"
+    },
+    {
+      "id": "D-23",
+      "batch": "D-50",
+      "title": "砍价大战",
+      "primary_engine": "E11",
+      "existing_reference": null,
+      "topic_cluster": "E11"
+    },
+    {
+      "id": "D-24",
+      "batch": "D-50",
+      "title": "低价真香开箱",
+      "primary_engine": "E05",
+      "existing_reference": null,
+      "topic_cluster": "E05"
+    },
+    {
+      "id": "D-25",
+      "batch": "D-50",
+      "title": "大牌平替对比",
+      "primary_engine": "E11",
+      "existing_reference": null,
+      "topic_cluster": "E11"
+    },
+    {
+      "id": "D-26",
+      "batch": "D-50",
+      "title": "工厂溯源",
+      "primary_engine": "E11",
+      "existing_reference": null,
+      "topic_cluster": "factory-facts"
+    },
+    {
+      "id": "D-27",
+      "batch": "D-50",
+      "title": "清仓悲情戏",
+      "primary_engine": "E11",
+      "existing_reference": null,
+      "topic_cluster": "clearance"
+    },
+    {
+      "id": "D-28",
+      "batch": "D-50",
+      "title": "主播怒怼品牌方",
+      "primary_engine": "E11",
+      "existing_reference": null,
+      "topic_cluster": "E11"
+    },
+    {
+      "id": "D-29",
+      "batch": "D-50",
+      "title": "买家秀打假",
+      "primary_engine": "E05",
+      "existing_reference": null,
+      "topic_cluster": "E05"
+    },
+    {
+      "id": "D-30",
+      "batch": "D-50",
+      "title": "明天见家长",
+      "primary_engine": "E06",
+      "existing_reference": null,
+      "topic_cluster": "E06"
+    },
+    {
+      "id": "D-31",
+      "batch": "D-50",
+      "title": "面试战袍",
+      "primary_engine": "E06",
+      "existing_reference": null,
+      "topic_cluster": "interview"
+    },
+    {
+      "id": "D-32",
+      "batch": "D-50",
+      "title": "约会斩男裙",
+      "primary_engine": "E08",
+      "existing_reference": null,
+      "topic_cluster": "E08"
+    },
+    {
+      "id": "D-33",
+      "batch": "D-50",
+      "title": "演唱会音乐节战袍",
+      "primary_engine": "E06",
+      "existing_reference": null,
+      "topic_cluster": "travel"
+    },
+    {
+      "id": "D-34",
+      "batch": "D-50",
+      "title": "旅拍出片攻略",
+      "primary_engine": "E06",
+      "existing_reference": null,
+      "topic_cluster": "travel"
+    },
+    {
+      "id": "D-35",
+      "batch": "D-50",
+      "title": "年会碾压全场",
+      "primary_engine": "E06",
+      "existing_reference": null,
+      "topic_cluster": "E06"
+    },
+    {
+      "id": "D-36",
+      "batch": "D-50",
+      "title": "早八通勤",
+      "primary_engine": "E06",
+      "existing_reference": null,
+      "topic_cluster": "E06"
+    },
+    {
+      "id": "D-37",
+      "batch": "D-50",
+      "title": "面料暴力测试",
+      "primary_engine": "E11",
+      "existing_reference": null,
+      "topic_cluster": "fabric-test"
+    },
+    {
+      "id": "D-38",
+      "batch": "D-50",
+      "title": "一衣多穿挑战",
+      "primary_engine": "E06",
+      "existing_reference": null,
+      "topic_cluster": "E06"
+    },
+    {
+      "id": "D-39",
+      "batch": "D-50",
+      "title": "百元全身挑战",
+      "primary_engine": "E06",
+      "existing_reference": null,
+      "topic_cluster": "budget"
+    },
+    {
+      "id": "D-40",
+      "batch": "D-50",
+      "title": "水洗10次实测",
+      "primary_engine": "E11",
+      "existing_reference": null,
+      "topic_cluster": "fabric-test"
+    },
+    {
+      "id": "D-41",
+      "batch": "D-50",
+      "title": "盲盒随机搭配",
+      "primary_engine": "E05",
+      "existing_reference": null,
+      "topic_cluster": "blind-box"
+    },
+    {
+      "id": "D-42",
+      "batch": "D-50",
+      "title": "宝妈找回自己",
+      "primary_engine": "E07",
+      "existing_reference": null,
+      "topic_cluster": "E07"
+    },
+    {
+      "id": "D-43",
+      "batch": "D-50",
+      "title": "异地恋见面",
+      "primary_engine": "E08",
+      "existing_reference": null,
+      "topic_cluster": "E08"
+    },
+    {
+      "id": "D-44",
+      "batch": "D-50",
+      "title": "暗恋被要微信",
+      "primary_engine": "E08",
+      "existing_reference": null,
+      "topic_cluster": "E08"
+    },
+    {
+      "id": "D-45",
+      "batch": "D-50",
+      "title": "给妈妈买衣服",
+      "primary_engine": "E08",
+      "existing_reference": null,
+      "topic_cluster": "parent-gift"
+    },
+    {
+      "id": "D-46",
+      "batch": "D-50",
+      "title": "分手重生",
+      "primary_engine": "E07",
+      "existing_reference": null,
+      "topic_cluster": "E07"
+    },
+    {
+      "id": "D-47",
+      "batch": "D-50",
+      "title": "热播剧女主同款平替",
+      "primary_engine": "E11",
+      "existing_reference": null,
+      "topic_cluster": "E11"
+    },
+    {
+      "id": "D-48",
+      "batch": "D-50",
+      "title": "穿越试衣",
+      "primary_engine": "E12",
+      "existing_reference": null,
+      "topic_cluster": "E12"
+    },
+    {
+      "id": "D-49",
+      "batch": "D-50",
+      "title": "新中式出街",
+      "primary_engine": "E03",
+      "existing_reference": null,
+      "topic_cluster": "new-chinese"
+    },
+    {
+      "id": "D-50",
+      "batch": "D-50",
+      "title": "连续剧式穿搭",
+      "primary_engine": "E12",
+      "existing_reference": null,
+      "topic_cluster": "E12"
+    }
+  ],
+  "hook_policy": "来源标题是题材/情绪标签，不是必须照念的台词。实际输出先设计0–3秒可拍事件；对白由人物当下反应产生。",
+  "dedup_note": "topic_cluster只归并相近题材；同类题材可有不同具体故事。真正的脚本重复仍按开场原因、推进、转折与结尾判定，并共享canonical_id。"
+}

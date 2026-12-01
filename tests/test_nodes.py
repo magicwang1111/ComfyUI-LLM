@@ -213,6 +213,8 @@ class NodeTests(unittest.TestCase):
                 "ComfyUI-LLM Agent SDK",
                 "ComfyUI-LLM Agent Task",
                 "ComfyUI-LLM Video Output",
+                "ComfyUI-LLM Skill Prompt",
+                "ComfyUI-LLM Video Info",
             },
         )
         self.assertEqual(

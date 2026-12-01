@@ -1,0 +1,1476 @@
+{
+  "schema_version": 1,
+  "note": "可选故事与单集灵感索引；别名保留历史归并关系。可自由创作库外故事，无需编号或登记占用。194个来源题目另见direction-intake.json；钩子是剧情方向，不自动成为台词。",
+  "scripts": {
+    "ORIG-A1": {
+      "title": "撞衫",
+      "source": "references/original-script-library.md",
+      "locator": "### A1《撞衫》",
+      "kind": "script"
+    },
+    "ORIG-A2": {
+      "title": "起球审判",
+      "source": "references/original-script-library.md",
+      "locator": "### A2《起球审判》",
+      "kind": "script"
+    },
+    "ORIG-A3": {
+      "title": "快递疑云",
+      "source": "references/original-script-library.md",
+      "locator": "### A3《快递疑云》",
+      "kind": "script"
+    },
+    "ORIG-A4": {
+      "title": "06年弟弟后续",
+      "source": "references/original-script-library.md",
+      "locator": "### A4《06年弟弟后续》",
+      "kind": "script"
+    },
+    "ORIG-B1": {
+      "title": "好看吗",
+      "source": "references/original-script-library.md",
+      "locator": "### B1《好看吗》",
+      "kind": "script"
+    },
+    "ORIG-B2": {
+      "title": "抓包",
+      "source": "references/original-script-library.md",
+      "locator": "### B2《抓包》",
+      "kind": "script"
+    },
+    "ORIG-B3": {
+      "title": "纪念日翻车",
+      "source": "references/original-script-library.md",
+      "locator": "### B3《纪念日翻车》",
+      "kind": "script"
+    },
+    "ORIG-C1": {
+      "title": "妈妈偷穿",
+      "source": "references/original-script-library.md",
+      "locator": "### C1《妈妈偷穿》",
+      "kind": "script"
+    },
+    "ORIG-C2": {
+      "title": "催婚反杀",
+      "source": "references/original-script-library.md",
+      "locator": "### C2《催婚反杀》",
+      "kind": "script"
+    },
+    "ORIG-C3": {
+      "title": "爸爸的私房钱",
+      "source": "references/original-script-library.md",
+      "locator": "### C3《爸爸的私房钱》",
+      "kind": "script"
+    },
+    "ORIG-D1": {
+      "title": "面试战袍",
+      "source": "references/original-script-library.md",
+      "locator": "### D1《面试战袍》",
+      "kind": "script"
+    },
+    "ORIG-D2": {
+      "title": "工资去哪了",
+      "source": "references/original-script-library.md",
+      "locator": "### D2《工资去哪了》",
+      "kind": "script"
+    },
+    "ORIG-D3": {
+      "title": "睡衣社死",
+      "source": "references/original-script-library.md",
+      "locator": "### D3《睡衣社死》",
+      "kind": "script"
+    },
+    "ORIG-E1": {
+      "title": "弟弟的审美",
+      "source": "references/original-script-library.md",
+      "locator": "### E1《弟弟的审美》",
+      "kind": "script"
+    },
+    "ORIG-E2": {
+      "title": "偷穿弟弟衣服",
+      "source": "references/original-script-library.md",
+      "locator": "### E2《偷穿弟弟衣服》",
+      "kind": "script"
+    },
+    "ORIG-F1": {
+      "title": "电梯问链接",
+      "source": "references/original-script-library.md",
+      "locator": "### F1《电梯问链接》",
+      "kind": "script"
+    },
+    "ORIG-F2": {
+      "title": "前任婚礼",
+      "source": "references/original-script-library.md",
+      "locator": "### F2《前任婚礼》",
+      "kind": "script"
+    },
+    "ORIG-G1": {
+      "title": "相亲鉴装",
+      "source": "references/original-script-library.md",
+      "locator": "### G1《相亲鉴装》",
+      "kind": "script"
+    },
+    "ORIG-G2": {
+      "title": "红娘的私心",
+      "source": "references/original-script-library.md",
+      "locator": "### G2《红娘的私心》",
+      "kind": "script"
+    },
+    "ORIG-G3": {
+      "title": "照骗鉴定",
+      "source": "references/original-script-library.md",
+      "locator": "### G3《照骗鉴定》",
+      "kind": "script"
+    },
+    "ORIG-H1": {
+      "title": "劝退式卖货",
+      "source": "references/original-script-library.md",
+      "locator": "### H1《劝退式卖货》",
+      "kind": "script"
+    },
+    "ORIG-H2": {
+      "title": "砍价大妈",
+      "source": "references/original-script-library.md",
+      "locator": "### H2《砍价大妈》",
+      "kind": "script"
+    },
+    "ORIG-I1": {
+      "title": "婆婆的审判",
+      "source": "references/original-script-library.md",
+      "locator": "### I1《婆婆的审判》",
+      "kind": "script"
+    },
+    "ORIG-I2": {
+      "title": "夹缝中的儿子",
+      "source": "references/original-script-library.md",
+      "locator": "### I2《夹缝中的儿子》",
+      "kind": "script"
+    },
+    "ORIG-J1": {
+      "title": "改造妹妹",
+      "source": "references/original-script-library.md",
+      "locator": "### J1《改造妹妹》",
+      "kind": "script"
+    },
+    "ORIG-J2": {
+      "title": "姐姐的衣柜",
+      "source": "references/original-script-library.md",
+      "locator": "### J2《姐姐的衣柜》",
+      "kind": "script"
+    },
+    "ORIG-K1": {
+      "title": "工服起义",
+      "source": "references/original-script-library.md",
+      "locator": "### K1《工服起义》",
+      "kind": "script"
+    },
+    "ORIG-K2": {
+      "title": "年会攀比",
+      "source": "references/original-script-library.md",
+      "locator": "### K2《年会攀比》",
+      "kind": "script"
+    },
+    "ORIG-L1": {
+      "title": "广场舞C位",
+      "source": "references/original-script-library.md",
+      "locator": "### L1《广场舞C位》",
+      "kind": "script"
+    },
+    "ORIG-L2": {
+      "title": "快递山",
+      "source": "references/original-script-library.md",
+      "locator": "### L2《快递山》",
+      "kind": "script"
+    },
+    "ORIG-M1": {
+      "title": "奶奶的OOTD",
+      "source": "references/original-script-library.md",
+      "locator": "### M1《奶奶的OOTD》",
+      "kind": "script"
+    },
+    "ORIG-M2": {
+      "title": "隔代撞衫",
+      "source": "references/original-script-library.md",
+      "locator": "### M2《隔代撞衫》",
+      "kind": "script"
+    },
+    "ORIG-N1": {
+      "title": "Tony老师",
+      "source": "references/original-script-library.md",
+      "locator": "### N1《Tony老师》",
+      "kind": "script"
+    },
+    "D01": {
+      "title": "分手后，先选自己喜欢的",
+      "source": "references/life-dialogue-library.md",
+      "locator": "## D01 分手后，先选自己喜欢的",
+      "kind": "script"
+    },
+    "D02": {
+      "title": "三十岁，粉色不用申请",
+      "source": "references/life-dialogue-library.md",
+      "locator": "## D02 三十岁，粉色不用申请",
+      "kind": "script"
+    },
+    "D03": {
+      "title": "妈妈今天约的是朋友",
+      "source": "references/life-dialogue-library.md",
+      "locator": "## D03 妈妈今天约的是朋友",
+      "kind": "script"
+    },
+    "D04": {
+      "title": "衣服我选，餐厅你选",
+      "source": "references/life-dialogue-library.md",
+      "locator": "## D04 衣服我选，餐厅你选",
+      "kind": "script"
+    },
+    "D05": {
+      "title": "奶奶先看自己的照片",
+      "source": "references/life-dialogue-library.md",
+      "locator": "## D05 奶奶先看自己的照片",
+      "kind": "script"
+    },
+    "D06": {
+      "title": "婆婆自己定出场服",
+      "source": "references/life-dialogue-library.md",
+      "locator": "## D06 婆婆自己定出场服",
+      "kind": "script"
+    },
+    "D07": {
+      "title": "同居衣架的边界",
+      "source": "references/life-dialogue-library.md",
+      "locator": "## D07 同居衣架的边界",
+      "kind": "script"
+    },
+    "D08": {
+      "title": "相亲军师在替谁选",
+      "source": "references/life-dialogue-library.md",
+      "locator": "## D08 相亲军师在替谁选",
+      "kind": "script"
+    },
+    "D09": {
+      "title": "鞋带按谁的体力松",
+      "source": "references/life-dialogue-library.md",
+      "locator": "## D09 鞋带按谁的体力松",
+      "kind": "script"
+    },
+    "D10": {
+      "title": "周末的睡衣安排",
+      "source": "references/life-dialogue-library.md",
+      "locator": "## D10 周末的睡衣安排",
+      "kind": "script"
+    },
+    "D11": {
+      "title": "同学会，不是评审会",
+      "source": "references/life-dialogue-library.md",
+      "locator": "## D11 同学会，不是评审会",
+      "kind": "script"
+    },
+    "D12": {
+      "title": "旅行箱里的三件同款",
+      "source": "references/life-dialogue-library.md",
+      "locator": "## D12 旅行箱里的三件同款",
+      "kind": "script"
+    },
+    "F01": {
+      "title": "基础上衣：衣服我选，餐厅你选",
+      "source": "references/life-dialogue-library.md",
+      "locator": "### F01 基础上衣：衣服我选，餐厅你选",
+      "kind": "script",
+      "alias_of": "D04"
+    },
+    "F02": {
+      "title": "冲锋衣：给你一个休息的台阶",
+      "source": "references/life-dialogue-library.md",
+      "locator": "### F02 冲锋衣：给你一个休息的台阶",
+      "kind": "script",
+      "alias_of": "D09"
+    },
+    "F03": {
+      "title": "睡衣：今天把电影看完",
+      "source": "references/life-dialogue-library.md",
+      "locator": "### F03 睡衣：今天把电影看完",
+      "kind": "script",
+      "alias_of": "D10"
+    },
+    "EX01": {
+      "title": "同事撞款，实际试穿",
+      "source": "references/story-and-examples.md",
+      "locator": "## 示例一：同事撞款，实际试穿",
+      "kind": "script"
+    },
+    "EX02": {
+      "title": "睡衣与游戏皮肤",
+      "source": "references/story-and-examples.md",
+      "locator": "## 示例二：无商品图也能先给睡衣剧情",
+      "kind": "script"
+    },
+    "T-L01": {
+      "title": "分手衣柜清理",
+      "source": "references/theme-atlas.md",
+      "locator": "L01 分手衣柜清理",
+      "kind": "scene-seed",
+      "story_seed": {
+        "hook": "“这件不留？你以前最常穿。”",
+        "progression_and_ending": "留不留旧衣→原来是前任喜欢，不是自己喜欢→留下自己选择的新款",
+        "product_involvement": "闺蜜整理衣架、实际换穿；基础款、连衣裙；旧衣收纳或转赠，不必扔毁"
+      },
+      "alias_of": "D01"
+    },
+    "T-L02": {
+      "title": "三十岁第一天",
+      "source": "references/theme-atlas.md",
+      "locator": "L02 三十岁第一天",
+      "kind": "scene-seed",
+      "story_seed": {
+        "hook": "“三十岁了，你还选粉色？”",
+        "progression_and_ending": "朋友以为要改成熟路线→女主说生日礼物就是自己决定→一起出门",
+        "product_involvement": "选色/换色；针织、裙装；不承诺年轻化"
+      },
+      "alias_of": "D02"
+    },
+    "T-L03": {
+      "title": "妈妈也有自己的约会",
+      "source": "references/theme-atlas.md",
+      "locator": "L03 妈妈也有自己的约会",
+      "kind": "scene-seed",
+      "story_seed": {
+        "hook": "“穿这么认真，又开家长会？”",
+        "progression_and_ending": "大家习惯把她行程理解为照顾家人→今天约的是自己朋友→家人接过家务",
+        "product_involvement": "整理领口、拿包；日常裙、休闲套装；个人身份不是必须靠瘦身找回"
+      },
+      "alias_of": "D03"
+    },
+    "T-L04": {
+      "title": "告别讨好型衣橱",
+      "source": "references/theme-atlas.md",
+      "locator": "L04 告别讨好型衣橱",
+      "kind": "scene-seed",
+      "story_seed": {
+        "hook": "“这件他不是不喜欢吗？”",
+        "progression_and_ending": "闺蜜仍按别人偏好选→女主第一次坚持自己喜欢→闺蜜从评价者变同伴",
+        "product_involvement": "镜旁试穿；同款多色、基本款"
+      },
+      "alias_of": "D04"
+    },
+    "T-N07": {
+      "title": "前任看见新选择",
+      "source": "references/theme-atlas.md",
+      "locator": "N07 前任看见新选择",
+      "kind": "scene-seed",
+      "story_seed": {
+        "hook": "“你以前不是不穿这个颜色？”",
+        "progression_and_ending": "前任试图用过去定义她→她解释只是过去没自己选→去赴自己的新约",
+        "product_involvement": "当前伴侣/闺蜜转述也可，不必第三人入画；基础款、外套"
+      }
+    },
+    "T-N12": {
+      "title": "陪读妈妈重拾兴趣",
+      "source": "references/theme-atlas.md",
+      "locator": "N12 陪读妈妈重拾兴趣",
+      "kind": "scene-seed",
+      "story_seed": {
+        "hook": "“不是接孩子？怎么拿卷尺？”",
+        "progression_and_ending": "家人以为她只围着孩子转→她要去自己的设计课→对方递上她的包",
+        "product_involvement": "服装为去上课的选择；通勤、针织；不声称穿上即事业成功"
+      }
+    },
+    "T-N13": {
+      "title": "离婚后的第一次自选",
+      "source": "references/theme-atlas.md",
+      "locator": "N13 离婚后的第一次自选",
+      "kind": "scene-seed",
+      "story_seed": {
+        "hook": "“这件还要问谁？”",
+        "progression_and_ending": "习惯等别人批准→朋友把问题还给她→她自己拿起衣架",
+        "product_involvement": "一次选色和一次回答；日常女装；离婚是背景，不是当集全部过程"
+      }
+    },
+    "T-L05": {
+      "title": "妈妈的旧衣箱",
+      "source": "references/theme-atlas.md",
+      "locator": "L05 妈妈的旧衣箱",
+      "kind": "scene-seed",
+      "story_seed": {
+        "hook": "“这不是你结婚那天的颜色？”",
+        "progression_and_ending": "女儿以为旧衣无用→妈妈讲一个具体细节→女儿用新款延续配色",
+        "product_involvement": "母女两人、旧照片只作道具；新中式、旗袍；新品不假称祖传旧物"
+      }
+    },
+    "T-L06": {
+      "title": "爸妈自己选出场服",
+      "source": "references/theme-atlas.md",
+      "locator": "L06 爸妈自己选出场服",
+      "kind": "scene-seed",
+      "story_seed": {
+        "hook": "“这次不等你替我挑。”",
+        "progression_and_ending": "子女仍习惯代选→长辈自己穿好出现→子女改为问他们意见",
+        "product_involvement": "家长会/婚礼出门前；中老年装；不以“土、老”作为客观人格判断"
+      },
+      "alias_of": "D06"
+    },
+    "T-L07": {
+      "title": "姑嫂过年暗战",
+      "source": "references/theme-atlas.md",
+      "locator": "L07 姑嫂过年暗战",
+      "kind": "scene-seed",
+      "story_seed": {
+        "hook": "“你说随便穿，原来是这意思？”",
+        "progression_and_ending": "双方都悄悄准备→发现同款不同色→由较劲变合照搭档",
+        "product_involvement": "一个换色、一句试探；节庆女装；无实际售价不打价格战"
+      }
+    },
+    "T-L08": {
+      "title": "奶奶第一件卫衣",
+      "source": "references/theme-atlas.md",
+      "locator": "L08 奶奶第一件卫衣",
+      "kind": "scene-seed",
+      "story_seed": {
+        "hook": "“这衣服口袋，是留给谁的？”",
+        "progression_and_ending": "奶奶总替别人考虑→孙女说今天只给她自己用→奶奶先收好自己的小物",
+        "product_involvement": "口袋仅在商品图确认后用；卫衣、休闲外套；不承诺所有年龄尺码通穿"
+      },
+      "alias_of": "D05"
+    },
+    "T-N14": {
+      "title": "奶奶的裁缝铺",
+      "source": "references/theme-atlas.md",
+      "locator": "N14 奶奶的裁缝铺",
+      "kind": "scene-seed",
+      "story_seed": {
+        "hook": "“这件你也要直播？”",
+        "progression_and_ending": "孙女想快展示、奶奶坚持先理齐衣摆→一次手艺让两人达成一致→先认真再开播",
+        "product_involvement": "裁缝动作须与商品真实结构一致；新中式、针织；不能给新品虚构非遗资质"
+      }
+    },
+    "T-L09": {
+      "title": "相亲穿搭军师",
+      "source": "references/theme-atlas.md",
+      "locator": "L09 相亲穿搭军师",
+      "kind": "scene-seed",
+      "story_seed": {
+        "hook": "“你让我换衣服，怎么连餐厅都问？”",
+        "progression_and_ending": "朋友选色却不断查背景→拿包准备同行→原来去隔壁桌做后援",
+        "product_involvement": "试穿三色；基础上衣、裙装；不用手机可读文字解释故事"
+      },
+      "alias_of": "D08"
+    },
+    "T-L10": {
+      "title": "婚礼前的小考验",
+      "source": "references/theme-atlas.md",
+      "locator": "L10 婚礼前的小考验",
+      "kind": "scene-seed",
+      "story_seed": {
+        "hook": "“这件，是你喜欢还是他们喜欢？”",
+        "progression_and_ending": "新娘夹在意见中→伴侣把选择权还给她→决定带自己选的去试",
+        "product_involvement": "试纱前一刻即可；礼服；不用婚前塑形或身体达标推动价值判断"
+      }
+    },
+    "T-L11": {
+      "title": "同居衣橱边界",
+      "source": "references/theme-atlas.md",
+      "locator": "L11 同居衣橱边界",
+      "kind": "scene-seed",
+      "story_seed": {
+        "hook": "“我的衣架怎么只剩两个？”",
+        "progression_and_ending": "对空间分配不满→一方以为常穿就该独占→约定一人一半",
+        "product_involvement": "拿衣、归位、留位置；睡衣/基础款；不靠实际扯坏商品争抢"
+      },
+      "alias_of": "D07"
+    },
+    "T-L12": {
+      "title": "前任婚礼的邀请",
+      "source": "references/theme-atlas.md",
+      "locator": "L12 前任婚礼的邀请",
+      "kind": "scene-seed",
+      "story_seed": {
+        "hook": "“你准备穿给谁看？”",
+        "progression_and_ending": "朋友默认去竞争→女主选自己喜欢的款，决定去或不去→今天的主角是自己的安排",
+        "product_involvement": "换装与拿邀请函；礼服、裙装；不承诺让前任后悔或羞辱新娘"
+      }
+    },
+    "T-N05": {
+      "title": "形象顾问与委托人",
+      "source": "references/theme-atlas.md",
+      "locator": "N05 形象顾问与委托人",
+      "kind": "scene-seed",
+      "story_seed": {
+        "hook": "“你挑衣服，还是替我做决定？”",
+        "progression_and_ending": "顾问强势→对方表达真实偏好→顾问重选一件",
+        "product_involvement": "选色/领口细节；通勤、男装；权力人设不等于实际采购权"
+      }
+    },
+    "T-N06": {
+      "title": "裁缝伴侣的心意",
+      "source": "references/theme-atlas.md",
+      "locator": "N06 裁缝伴侣的心意",
+      "kind": "scene-seed",
+      "story_seed": {
+        "hook": "“你怎么还记得这半厘米？”",
+        "progression_and_ending": "以为只是改衣→发现对方记得日常习惯→认真听比昂贵礼物更打动",
+        "product_involvement": "只拍确认可修改部位；衬衫、裙装；不把普通成衣假称定制"
+      }
+    },
+    "T-L13": {
+      "title": "舞队团服之争",
+      "source": "references/theme-atlas.md",
+      "locator": "L13 舞队团服之争",
+      "kind": "scene-seed",
+      "story_seed": {
+        "hook": "“你选队服，还是给自己选C位？”",
+        "progression_and_ending": "两人都想定色→把选色与排位拆开→一起先试一个动作",
+        "product_involvement": "只需队长与队员两人；运动、亮色外套；不必生成全队大场面"
+      }
+    },
+    "T-L14": {
+      "title": "同学会换装局",
+      "source": "references/theme-atlas.md",
+      "locator": "L14 同学会换装局",
+      "kind": "scene-seed",
+      "story_seed": {
+        "hook": "“十年没见，你还替他们挑？”",
+        "progression_and_ending": "女主担心评价→朋友提醒来见老朋友，不是参加评审→选好出门",
+        "product_involvement": "试穿、拿包；基础款、裙装；避免靠贬低另一女性制造翻盘"
+      },
+      "alias_of": "D11"
+    },
+    "T-L15": {
+      "title": "合租女孩的衣橱",
+      "source": "references/theme-atlas.md",
+      "locator": "L15 合租女孩的衣橱",
+      "kind": "scene-seed",
+      "story_seed": {
+        "hook": "“又买？咱们不是说好存钱？”",
+        "progression_and_ending": "误以为乱花→原来在为一次需要的出场准备→朋友帮她用现有下装搭",
+        "product_involvement": "有真实价再做预算；基本款、套装；无价不写“百元”确定数字"
+      }
+    },
+    "T-L16": {
+      "title": "第一次参加户外社群",
+      "source": "references/theme-atlas.md",
+      "locator": "L16 第一次参加户外社群",
+      "kind": "scene-seed",
+      "story_seed": {
+        "hook": "“你说新手路线，怎么先系三次鞋带？”",
+        "progression_and_ending": "一人逞强、一人放慢→发现被照顾→同意慢慢来",
+        "product_involvement": "走动、停步、拿包；冲锋衣/运动装；不以剧情证明防晒防水"
+      },
+      "alias_of": "D09"
+    },
+    "T-L17": {
+      "title": "汉服社的小事",
+      "source": "references/theme-atlas.md",
+      "locator": "L17 汉服社的小事",
+      "kind": "scene-seed",
+      "story_seed": {
+        "hook": "“拍照迟到，是这条系带不肯上班？”",
+        "progression_and_ending": "两位同袍赶活动→互相整理真实结构→从催促变搭手",
+        "product_involvement": "国风/汉服；实际系法按图，不混造朝代或传统工艺"
+      }
+    },
+    "T-L18": {
+      "title": "退休后的第一次走秀",
+      "source": "references/theme-atlas.md",
+      "locator": "L18 退休后的第一次走秀",
+      "kind": "scene-seed",
+      "story_seed": {
+        "hook": "“不是陪我散步？你怎么开始练台步？”",
+        "progression_and_ending": "家人以为她没安排→她有自己的队伍和练习→家人主动当摄影师",
+        "product_involvement": "退休阿姨与成年子女；日常装/套装；不以掌声证明销量"
+      }
+    },
+    "T-L19": {
+      "title": "遛狗穿搭分歧",
+      "source": "references/theme-atlas.md",
+      "locator": "L19 遛狗穿搭分歧",
+      "kind": "scene-seed",
+      "story_seed": {
+        "hook": "“又是我配它，什么时候它配我？”",
+        "progression_and_ending": "两人讨论配色→宠物只在旁边等出门→决定先走再拍",
+        "product_involvement": "人物仍是两个成年角色；休闲款；无验证不加防抓防毛性能"
+      }
+    },
+    "T-L20": {
+      "title": "旅行衣橱",
+      "source": "references/theme-atlas.md",
+      "locator": "L20 旅行衣橱",
+      "kind": "scene-seed",
+      "story_seed": {
+        "hook": "“三件同款，你是带衣服还是带色卡？”",
+        "progression_and_ending": "同伴以为重复→女主解释不同穿搭安排→对方发现自己的衣服也占着箱子",
+        "product_involvement": "收纳、试色；基础款/外套；真实地理景点与旅行事实另核"
+      },
+      "alias_of": "D12"
+    },
+    "T-L21": {
+      "title": "四季仪式感",
+      "source": "references/theme-atlas.md",
+      "locator": "L21 四季仪式感",
+      "kind": "scene-seed",
+      "story_seed": {
+        "hook": "“只是去楼下，也要认真穿？”",
+        "progression_and_ending": "对方以为多此一举→原来今天有一个小约定→一起完成",
+        "product_involvement": "一个季节、一件小事；针织、家居服；如给具体节气日期需核实"
+      }
+    },
+    "T-L22": {
+      "title": "搬家七次",
+      "source": "references/theme-atlas.md",
+      "locator": "L22 搬家七次",
+      "kind": "scene-seed",
+      "story_seed": {
+        "hook": "“这件也带走？都跟你搬三回了。”",
+        "progression_and_ending": "清理与保留冲突→衣服代表一次个人决定→留下纪念，穿新款去新生活",
+        "product_involvement": "两人整理纸箱；基础款/睡衣；新品与旧纪念物分清"
+      }
+    },
+    "T-N01": {
+      "title": "柜姐的判断",
+      "source": "references/theme-atlas.md",
+      "locator": "N01 柜姐的判断",
+      "kind": "scene-seed",
+      "story_seed": {
+        "hook": "“你确定这件不是给我自己留的？”",
+        "progression_and_ending": "顾客怀疑→柜姐问穿衣需求并演示搭配→顾客主动表达偏好",
+        "product_involvement": "店员与顾客；通勤、基础款；不靠羞辱顾客或捏造榜单证明能力"
+      }
+    },
+    "T-N02": {
+      "title": "被低估的设计者",
+      "source": "references/theme-atlas.md",
+      "locator": "N02 被低估的设计者",
+      "kind": "scene-seed",
+      "story_seed": {
+        "hook": "“你只改一条线，就敢说不同？”",
+        "progression_and_ending": "同事质疑→指出真实结构与穿法→对方重新评价",
+        "product_involvement": "纸样/衣架；有结构商品；AI不能随便改货再卖原款"
+      }
+    },
+    "T-N03": {
+      "title": "婚礼形象选择",
+      "source": "references/theme-atlas.md",
+      "locator": "N03 婚礼形象选择",
+      "kind": "scene-seed",
+      "story_seed": {
+        "hook": "“你们在选裙子，问过我吗？”",
+        "progression_and_ending": "婆婆/顾问替新娘定→新娘表达需求→她自己选",
+        "product_involvement": "两人对话；礼服、新中式；不以豪门身份作商品背书"
+      }
+    },
+    "T-N04": {
+      "title": "买手自己的选择",
+      "source": "references/theme-atlas.md",
+      "locator": "N04 买手自己的选择",
+      "kind": "scene-seed",
+      "story_seed": {
+        "hook": "“你离职，为什么只带这件？”",
+        "progression_and_ending": "前同事以为赌气→她带走的是自己的判断→一次选款回应",
+        "product_involvement": "独立选品；通勤/外套；不虚构公司业绩、供应链秘密"
+      }
+    },
+    "T-N15": {
+      "title": "重回镜头的主播",
+      "source": "references/theme-atlas.md",
+      "locator": "N15 重回镜头的主播",
+      "kind": "scene-seed",
+      "story_seed": {
+        "hook": "“提词器呢？你就这么开播？”",
+        "progression_and_ending": "伙伴担心→主角先讲可见结构和实际使用情境→用具体内容开场",
+        "product_involvement": "生活演绎中不直视观众；用户真要直播话术时另按要求"
+      }
+    },
+    "T-N16": {
+      "title": "直接但尊重的搭配师",
+      "source": "references/theme-atlas.md",
+      "locator": "N16 直接但尊重的搭配师",
+      "kind": "scene-seed",
+      "story_seed": {
+        "hook": "“我不想显得像另一个人。”",
+        "progression_and_ending": "被改造者怕被否定→搭配师保留她偏好→一个真实穿法选择",
+        "product_involvement": "同一件两种搭配；不能用身材羞辱代替痛点"
+      }
+    },
+    "T-N17": {
+      "title": "制衣一线的细节",
+      "source": "references/theme-atlas.md",
+      "locator": "N17 制衣一线的细节",
+      "kind": "scene-seed",
+      "story_seed": {
+        "hook": "“拍正面就够了？先看看这道缝。”",
+        "progression_and_ending": "同伴只想拍效果→角色指出可核实工艺→镜头回应",
+        "product_involvement": "可见接缝与收边；不虚构源头价、贴牌、工厂资质"
+      }
+    },
+    "T-N21": {
+      "title": "再次走进会议室",
+      "source": "references/theme-atlas.md",
+      "locator": "N21 再次走进会议室",
+      "kind": "scene-seed",
+      "story_seed": {
+        "hook": "“这件西装，等的是哪一天？”",
+        "progression_and_ending": "成年男主迟疑→伴侣提醒他已准备充分→自己决定进门",
+        "product_involvement": "男装需用户选择男主或保留女主为对手角色；不许西装保证谈判成功"
+      }
+    },
+    "T-N22": {
+      "title": "旧衣改造的分歧",
+      "source": "references/theme-atlas.md",
+      "locator": "N22 旧衣改造的分歧",
+      "kind": "scene-seed",
+      "story_seed": {
+        "hook": "“你确定剪之前问过我？”",
+        "progression_and_ending": "手艺人凭审美做主→穿衣者提出需求→先商量再动手",
+        "product_involvement": "工装、复古；改造版与出售原款不能混淆，避免破坏实物"
+      }
+    },
+    "T-N08": {
+      "title": "古代手艺人来到现代",
+      "source": "references/theme-atlas.md",
+      "locator": "N08 古代手艺人来到现代",
+      "kind": "scene-seed",
+      "story_seed": {
+        "hook": "“你说这条线，叫拉链？”",
+        "progression_and_ending": "对现代结构陌生→同伴演示→她用自己的观察反问",
+        "product_involvement": "国风/基础款；朝代与工艺说法不确定时不用断言"
+      }
+    },
+    "T-N09": {
+      "title": "重新选择的一天",
+      "source": "references/theme-atlas.md",
+      "locator": "N09 重新选择的一天",
+      "kind": "scene-seed",
+      "story_seed": {
+        "hook": "“这次，你还穿别人给你挑的？”",
+        "progression_and_ending": "同伴沿用旧安排→女主改一个决定→走向不同选择",
+        "product_involvement": "重生只作背景；不用15秒塞完死亡与复仇，不靠衣服改命承诺"
+      }
+    },
+    "T-N10": {
+      "title": "家族衣坊",
+      "source": "references/theme-atlas.md",
+      "locator": "N10 家族衣坊",
+      "kind": "scene-seed",
+      "story_seed": {
+        "hook": "“衣服还没交出去，名字先被换了？”",
+        "progression_and_ending": "继承/署名争议→一个旧细节证据→角色争取说话权",
+        "product_involvement": "旗袍/新中式；家族故事虚构，商品来历另分清"
+      }
+    },
+    "T-N11": {
+      "title": "穿书后的拒绝",
+      "source": "references/theme-atlas.md",
+      "locator": "N11 穿书后的拒绝",
+      "kind": "scene-seed",
+      "story_seed": {
+        "hook": "“按剧情，你今天该穿这件。”",
+        "progression_and_ending": "朋友/系统代言人要求照做→女主拒绝→改写当下小事",
+        "product_involvement": "两个人即可，系统可由真人角色扮演；不要默认文字弹窗"
+      }
+    },
+    "T-N18": {
+      "title": "衣橱的平行人生",
+      "source": "references/theme-atlas.md",
+      "locator": "N18 衣橱的平行人生",
+      "kind": "scene-seed",
+      "story_seed": {
+        "hook": "“你刚才不是还说要去上班？”",
+        "progression_and_ending": "同伴发现环境变化→女主以另一选择回应→停在一个反差",
+        "product_involvement": "若用户选奇幻可剪辑切场，衣服按图，不让商品形变"
+      }
+    },
+    "T-N19": {
+      "title": "看见衣服的故事",
+      "source": "references/theme-atlas.md",
+      "locator": "N19 看见衣服的故事",
+      "kind": "scene-seed",
+      "story_seed": {
+        "hook": "“摸一下，你就知道它陪过谁？”",
+        "progression_and_ending": "神秘设定→一段人际真相→角色决定是否讲出",
+        "product_involvement": "作为虚构寓言，不宣称商品或穿搭能预测命运"
+      }
+    },
+    "T-N20": {
+      "title": "租衣任务",
+      "source": "references/theme-atlas.md",
+      "locator": "N20 租衣任务",
+      "kind": "scene-seed",
+      "story_seed": {
+        "hook": "“任务说穿得像自己，你还问我？”",
+        "progression_and_ending": "角色想找标准答案→同伴反问→她自己选",
+        "product_involvement": "不默认悬浮UI；任务通过两人对白讲清，商品身份连续"
+      }
+    },
+    "S01E01": {
+      "title": "谁喜欢这件？“你以前不是只穿黑色？”",
+      "source": "references/serial-hooks.md",
+      "locator": "S01 / 1",
+      "kind": "episode-hook",
+      "story_seed": {
+        "progression_and_ending": "说明以前跟随别人→第一次试自己喜欢的色→请朋友陪出门",
+        "product_involvement": "一次换色"
+      },
+      "alias_of": "D01"
+    },
+    "S01E02": {
+      "title": "不用全票通过。“你俩都说不行，那我还穿不穿？”",
+      "source": "references/serial-hooks.md",
+      "locator": "S01 / 2",
+      "kind": "episode-hook",
+      "story_seed": {
+        "progression_and_ending": "只由闺蜜转述另一个意见→女主区分建议和决定→自己定",
+        "product_involvement": "整理衣摆、拿包"
+      },
+      "alias_of": "D04"
+    },
+    "S01E03": {
+      "title": "三十岁的粉色。“生日还选这个色？”",
+      "source": "references/serial-hooks.md",
+      "locator": "S01 / 3",
+      "kind": "episode-hook",
+      "story_seed": {
+        "progression_and_ending": "反问为什么生日要替年龄选→约自己想去的地方",
+        "product_involvement": "同款两色比对"
+      },
+      "alias_of": "D02"
+    },
+    "S01E04": {
+      "title": "同学会不是评审会。“你十分钟换了三次。”",
+      "source": "references/serial-hooks.md",
+      "locator": "S01 / 4",
+      "kind": "episode-hook",
+      "story_seed": {
+        "progression_and_ending": "女主怕旧评价→朋友问她真正喜欢哪件→停止反复换",
+        "product_involvement": "两次明确试穿跳切"
+      },
+      "alias_of": "D11"
+    },
+    "S01E05": {
+      "title": "这件我不借。“不是一直都能借吗？”",
+      "source": "references/serial-hooks.md",
+      "locator": "S01 / 5",
+      "kind": "episode-hook",
+      "story_seed": {
+        "progression_and_ending": "朋友按旧习惯拿衣→女主说明今天自己要穿→对方接受",
+        "product_involvement": "自己接过衣架"
+      }
+    },
+    "S01E06": {
+      "title": "今天你选。“这次不让我替你挑了？”",
+      "source": "references/serial-hooks.md",
+      "locator": "S01 / 6",
+      "kind": "episode-hook",
+      "story_seed": {
+        "progression_and_ending": "闺蜜准备接管→女主自己选衣，却请她选餐厅→友情没有因边界消失",
+        "product_involvement": "当前款完整穿好出门"
+      },
+      "alias_of": "D04"
+    },
+    "S02E01": {
+      "title": "今天不接孩子。“这身是去开家长会？”",
+      "source": "references/serial-hooks.md",
+      "locator": "S02 / 1",
+      "kind": "episode-hook",
+      "story_seed": {
+        "progression_and_ending": "女主说明今天约朋友，家里已有分工→主动拿包",
+        "product_involvement": "整理领口"
+      },
+      "alias_of": "D03"
+    },
+    "S02E02": {
+      "title": "照片先给我。“我给你发家族群？”",
+      "source": "references/serial-hooks.md",
+      "locator": "S02 / 2",
+      "kind": "episode-hook",
+      "story_seed": {
+        "progression_and_ending": "妈妈第一次要自己的照片→先自己选，不急着转给别人",
+        "product_involvement": "面向角色手机拍照，不看主摄影机"
+      },
+      "alias_of": "D05"
+    },
+    "S02E03": {
+      "title": "别替我挑。“这是你选的，还是你觉得我该穿的？”",
+      "source": "references/serial-hooks.md",
+      "locator": "S02 / 3",
+      "kind": "episode-hook",
+      "story_seed": {
+        "progression_and_ending": "女儿意识到代选→妈妈解释一个可见设计偏好→双方一起看",
+        "product_involvement": "指真实领口/图案"
+      },
+      "alias_of": "D06"
+    },
+    "S02E04": {
+      "title": "老同学也在等我。“聚会几点？我送你。”",
+      "source": "references/serial-hooks.md",
+      "locator": "S02 / 4",
+      "kind": "episode-hook",
+      "story_seed": {
+        "progression_and_ending": "子女以为需要陪同→妈妈已有同伴→只请帮忙拍张照",
+        "product_involvement": "全身穿好拿包"
+      },
+      "alias_of": "D06"
+    },
+    "S02E05": {
+      "title": "不只替别人买。“这件真的不是给你姨的？”",
+      "source": "references/serial-hooks.md",
+      "locator": "S02 / 5",
+      "kind": "episode-hook",
+      "story_seed": {
+        "progression_and_ending": "女主惯性转送→今天决定留下→朋友把衣架交回她",
+        "product_involvement": "收好自己的衣服"
+      },
+      "alias_of": "D05"
+    },
+    "S02E06": {
+      "title": "下一次我带你。“周末你怎么又有安排？”",
+      "source": "references/serial-hooks.md",
+      "locator": "S02 / 6",
+      "kind": "episode-hook",
+      "story_seed": {
+        "progression_and_ending": "妈妈发出自己的邀请→女儿问能不能加入→妈妈做活动发起者",
+        "product_involvement": "同款不同色共同出门，尺码不可臆造"
+      }
+    },
+    "S03E01": {
+      "title": "咖啡在山顶？“你说喝咖啡，怎么来步道？”",
+      "source": "references/serial-hooks.md",
+      "locator": "S03 / 1",
+      "kind": "episode-hook",
+      "story_seed": {
+        "progression_and_ending": "女主不同意临时改路线→男友接受她重选→一同改走平缓路线",
+        "product_involvement": "停步、侧转、拿包"
+      }
+    },
+    "S03E02": {
+      "title": "系三次鞋带。“你这鞋带按我的体力松？”",
+      "source": "references/serial-hooks.md",
+      "locator": "S03 / 2",
+      "kind": "episode-hook",
+      "story_seed": {
+        "progression_and_ending": "识破男友偷偷等她→男友给她一个休息台阶",
+        "product_involvement": "起身与坐下简化，不加复杂穿脱"
+      },
+      "alias_of": "D09"
+    },
+    "S03E03": {
+      "title": "谁的零食。“这包怎么越来越沉？”",
+      "source": "references/serial-hooks.md",
+      "locator": "S03 / 3",
+      "kind": "episode-hook",
+      "story_seed": {
+        "progression_and_ending": "以为只装自己的东西→发现同伴的也在里面→两人分担",
+        "product_involvement": "取轻小道具，容量承重不夸大"
+      }
+    },
+    "S03E04": {
+      "title": "不是每次都登顶。“今天走到这儿，行吗？”",
+      "source": "references/serial-hooks.md",
+      "locator": "S03 / 4",
+      "kind": "episode-hook",
+      "story_seed": {
+        "progression_and_ending": "目标从打卡变成共同商量→对方真把路线改了",
+        "product_involvement": "回身离开步道，不拉拽"
+      }
+    },
+    "S03E05": {
+      "title": "先问再拍。“你拍了这么多，问过我喜欢吗？”",
+      "source": "references/serial-hooks.md",
+      "locator": "S03 / 5",
+      "kind": "episode-hook",
+      "story_seed": {
+        "progression_and_ending": "摄影偏好不同→女主示范自己喜欢的构图→男友认真重拍",
+        "product_involvement": "正侧面穿搭自然入画"
+      }
+    },
+    "S03E06": {
+      "title": "这次我来带路。“你不是最怕选路线？”",
+      "source": "references/serial-hooks.md",
+      "locator": "S03 / 6",
+      "kind": "episode-hook",
+      "story_seed": {
+        "progression_and_ending": "女主提前做准备→男友把决定权交给她→两人继续出发",
+        "product_involvement": "同一套或新参考外套按集锁定"
+      }
+    },
+    "S04E01": {
+      "title": "角色皮肤。“睡觉也换新衣？”",
+      "source": "references/serial-hooks.md",
+      "locator": "S04 / 1",
+      "kind": "episode-hook",
+      "story_seed": {
+        "progression_and_ending": "游戏皮肤反问→对方从最后一局变为陪看电影",
+        "product_involvement": "放下手柄是态度变化"
+      },
+      "alias_of": "EX02"
+    },
+    "S04E02": {
+      "title": "今天把电影看完。“工作消息呢？”",
+      "source": "references/serial-hooks.md",
+      "locator": "S04 / 2",
+      "kind": "episode-hook",
+      "story_seed": {
+        "progression_and_ending": "主角先放下自己手机→对方用行动回应",
+        "product_involvement": "手机放茶几，睡衣不变色"
+      },
+      "alias_of": "D10"
+    },
+    "S04E03": {
+      "title": "我的衣架。“怎么只剩两个？”",
+      "source": "references/serial-hooks.md",
+      "locator": "S04 / 3",
+      "kind": "episode-hook",
+      "story_seed": {
+        "progression_and_ending": "同居空间问题→对方先收自己的衣物→给她留位置",
+        "product_involvement": "衣架归位，不扯坏商品"
+      },
+      "alias_of": "D07"
+    },
+    "S04E04": {
+      "title": "不出门也约会。“你把餐厅退了？”",
+      "source": "references/serial-hooks.md",
+      "locator": "S04 / 4",
+      "kind": "episode-hook",
+      "story_seed": {
+        "progression_and_ending": "是共同商量回家做饭→一人做饭一人选电影→分工成立",
+        "product_involvement": "套装自然走动，无未经证实耐污/防油效果"
+      }
+    },
+    "S04E05": {
+      "title": "朋友留宿。“你怎么连我常穿的颜色都记得？”",
+      "source": "references/serial-hooks.md",
+      "locator": "S04 / 5",
+      "kind": "episode-hook",
+      "story_seed": {
+        "progression_and_ending": "朋友以为临时将就→发现对方提前留了一套独立干净衣服→被认真照顾",
+        "product_involvement": "备用衣为独立一套，不共穿贴身衣物"
+      }
+    },
+    "S04E06": {
+      "title": "搬家的第一晚。“厨房还没收好，你先拆这个？”",
+      "source": "references/serial-hooks.md",
+      "locator": "S04 / 6",
+      "kind": "episode-hook",
+      "story_seed": {
+        "progression_and_ending": "主角先找到睡衣→给新住处建立第一个休息仪式→朋友/伴侣帮铺好坐处",
+        "product_involvement": "箱子有明确位置，不要求一秒拆完整屋"
+      }
+    },
+    "CAT01": {
+      "title": "柜姐的专业不靠身份撑场",
+      "source": "references/category-script-library.md",
+      "locator": "## CAT01 柜姐的专业不靠身份撑场",
+      "kind": "scene-seed",
+      "category": "通勤/职业装",
+      "audience": "销售本人、需要正式出场的成年人",
+      "story_seed": {
+        "hook": "顾客伸手越过柜姐去找另一个人，柜姐手里的搭配衣架停在半空；镜头反打让观众看到对方直接忽略她。",
+        "progression": "对方想找店长，柜姐先问实际穿着场合，选出两种合适搭配，对方才发现她正在准备总部的陈列方案。",
+        "ending": "“先别问我去哪儿，先说您要去哪儿穿。”将注意力拉回客户需求。",
+        "product_involvement": "两套搭配只用已给参考；自然摆好衣架，展示一个真实剪裁细节。"
+      }
+    },
+    "CAT02": {
+      "title": "离职后的第一场面试",
+      "source": "references/category-script-library.md",
+      "locator": "## CAT02 离职后的第一场面试",
+      "kind": "scene-seed",
+      "category": "通勤/职业装",
+      "audience": "正在重新选择工作的人",
+      "story_seed": {
+        "hook": "闺蜜刚挂好的衣服又被女主取下，第三个衣架撞到前两个；闺蜜直接拦住她继续取衣的手。",
+        "progression": "女主反复试色回避练面试；朋友不替她打分，而是请她用一句话说清要应聘什么。",
+        "ending": "女主选定一件：“衣服定了。你现在当面试官。”",
+        "product_involvement": "试穿后停止换色，坐下或站定开始练回答。"
+      }
+    },
+    "CAT03": {
+      "title": "实习生不只被记住穿什么",
+      "source": "references/category-script-library.md",
+      "locator": "## CAT03 实习生不只被记住穿什么",
+      "kind": "scene-seed",
+      "category": "通勤/职业装",
+      "audience": "初入职场的人",
+      "story_seed": {
+        "hook": "同事伸手整理女主衣领，女主却先接回被对方拿着的方案；镜头把衣服与文件的注意力争夺放在同框。",
+        "progression": "同事以为她模仿领导；她解释是按会议场合搭配，并主动拿回自己写的方案。",
+        "ending": "“衣服你记住了，名字也记一下，方案我来讲。”",
+        "product_involvement": "整理真实领口、拿文件夹，文件无需可读文字。"
+      }
+    },
+    "CAT04": {
+      "title": "奶奶纠正了一句卖点",
+      "source": "references/category-script-library.md",
+      "locator": "## CAT04 奶奶纠正了一句卖点",
+      "kind": "scene-seed",
+      "category": "新中式/国风",
+      "audience": "喜欢纹样与家族手艺故事的人",
+      "story_seed": {
+        "hook": "孙女正准备给商品配上奶奶的手艺故事，奶奶伸手挡住她举起的衣服，指向真正的纹样细节纠正。",
+        "progression": "孙女想用奶奶绣娘身份替新品背书；奶奶让她先看实际纹样，讲清自己教的是审美，而非替商品编来历。",
+        "ending": "“手艺可以教，来历不能替它编。先把这处拍清楚。”",
+        "product_involvement": "镜头回应商品确有的纹样或接缝，不演实际刺绣改货。"
+      }
+    },
+    "CAT05": {
+      "title": "马面裙和方案一起进会议室",
+      "source": "references/category-script-library.md",
+      "locator": "## CAT05 马面裙和方案一起进会议室",
+      "kind": "scene-seed",
+      "category": "新中式/国风",
+      "audience": "想将国风融入通勤的人",
+      "story_seed": {
+        "hook": "女主穿参考裙装进入办公门口，同事手里的咖啡停住；女主把待讨论的资料推到对方面前。",
+        "progression": "同事只注意服装；女主一边整理真实裙褶，一边问对方是否看完自己发的方案。",
+        "ending": "“裙子下班再聊，先看我做的那页。”对方从打量转为听她说明。",
+        "product_involvement": "自然走进门口，裙形按图呈现，不高转速旋转。"
+      }
+    },
+    "CAT06": {
+      "title": "婚礼先问穿的人",
+      "source": "references/category-script-library.md",
+      "locator": "## CAT06 婚礼先问穿的人",
+      "kind": "scene-seed",
+      "category": "新中式/礼服",
+      "audience": "成年新娘及参与选衣的家人",
+      "story_seed": {
+        "hook": "两只手同时把不同礼服衣架放到同一位置，衣架轻碰；两位长辈互不退让，随后才发现一直没人问新娘。",
+        "progression": "妈妈与婆婆各自拿一款，坚持自己的仪式观；意识到一直没问新娘的真实想法。",
+        "ending": "两人放下衣架：“先让她试，我们只帮着看。”",
+        "product_involvement": "两位长辈比较商品，不强加第三个出镜人；用户要新娘试穿时调整角色配置。"
+      }
+    },
+    "CAT07": {
+      "title": "裙子不再等某个数字",
+      "source": "references/category-script-library.md",
+      "locator": "## CAT07 裙子不再等某个数字",
+      "kind": "scene-seed",
+      "category": "大码女装",
+      "audience": "已明确尺码需求、喜欢裙子的成年穿着者",
+      "story_seed": {
+        "hook": "朋友伸手把女主已选好的裙子放回高处，女主接住衣架没有松手，两人第一次在选择上对视。",
+        "progression": "朋友习惯劝她以后再穿；女主问为什么总要等一个体重数字，按实际尺码试好当前款。",
+        "ending": "“先看合不合身，别替我定哪天才配穿。”朋友转而帮她拿包。",
+        "product_involvement": "展示真实合身轮廓与走动，保持人物体型。"
+      }
+    },
+    "CAT08": {
+      "title": "第一次为自己讲尺码",
+      "source": "references/category-script-library.md",
+      "locator": "## CAT08 第一次为自己讲尺码",
+      "kind": "scene-seed",
+      "category": "大码女装",
+      "audience": "有明确尺码需求的消费者与经营者",
+      "story_seed": {
+        "hook": "对方合上尺码资料准备结束，女主把衣架放回桌面，重新打开自己要问的实际尺码信息。",
+        "progression": "虚构小商家一开始按库存拒绝；女主指出自己需要的真实尺寸与版型信息，请伙伴替她把需求记清。",
+        "ending": "“我想先把这一件说明白，别让下一个人白跑。”作为自主经营系列起点。",
+        "product_involvement": "确认尺码后才写具体数字，拿衣尺或尺码表只作情节道具。"
+      }
+    },
+    "CAT09": {
+      "title": "闺蜜帮选也要听本人",
+      "source": "references/category-script-library.md",
+      "locator": "## CAT09 闺蜜帮选也要听本人",
+      "kind": "scene-seed",
+      "category": "大码女装",
+      "audience": "希望保留自身穿衣偏好的人",
+      "story_seed": {
+        "hook": "女主正拿喜欢的颜色比较，朋友把另一件盖到前面；女主移开被代选的那件，直视朋友。",
+        "progression": "按当前真实尺码与参考身形选衣，朋友不能以替别人遮掩为由覆盖本人偏好。",
+        "ending": "沿用D04核心：衣服本人决定，朋友在别处提供帮助。",
+        "product_involvement": "用真实两色试穿，形体不变。"
+      },
+      "alias_of": "D04"
+    },
+    "CAT10": {
+      "title": "同袍先邀请再解释",
+      "source": "references/category-script-library.md",
+      "locator": "## CAT10 同袍先邀请再解释",
+      "kind": "scene-seed",
+      "category": "汉服",
+      "audience": "成年同袍与首次参加活动者",
+      "story_seed": {
+        "hook": "新人刚走到社团活动门口就往后退，同伴转身发现她停在原地；镜头反打给出她被关注后的犹豫。",
+        "progression": "新人担心被围观，同伴没有替她演一场公开辩论，而是递回她的活动物品，问她愿不愿意参加自己的第一场社团活动。",
+        "ending": "“今天先去见同袍，不用给每个路人交作业。”新人自己迈步。",
+        "product_involvement": "整理参考图真实系带或衣摆后出发。"
+      }
+    },
+    "CAT11": {
+      "title": "夜市摊前先把生意做好",
+      "source": "references/category-script-library.md",
+      "locator": "## CAT11 夜市摊前先把生意做好",
+      "kind": "scene-seed",
+      "category": "汉服",
+      "audience": "汉服爱好者、夜市经营者",
+      "story_seed": {
+        "hook": "同伴举手机准备拍造型，女主却把待摆摊的物品放到她手里；拍照预期突然变为两人一起开摊。",
+        "progression": "同伴以为是引流造型；女主先把真实袖摆整理好，开始摆放摊位物品。",
+        "ending": "“先看我卖什么，衣服等收摊再聊。”服饰属于她日常生活。",
+        "product_involvement": "按图整理衣袖，不生成防油防污功能。"
+      }
+    },
+    "CAT12": {
+      "title": "体验馆里给自己留一张",
+      "source": "references/category-script-library.md",
+      "locator": "## CAT12 体验馆里给自己留一张",
+      "kind": "scene-seed",
+      "category": "汉服",
+      "audience": "成年体验者、为自己纪念的人",
+      "story_seed": {
+        "hook": "店员按上次家属意见拿来衣架，客人没有接，反而指向自己真正想试的颜色。",
+        "progression": "店员沿用上次家属的审美；客人第一次说明这次是给自己拍，想选自己喜欢的颜色。",
+        "ending": "“今天不用替谁挑，听您的。”客人接过自己选的衣架。",
+        "product_involvement": "客人实际试穿一套，店员观察服装结构与活动状态。"
+      }
+    },
+    "CAT13": {
+      "title": "妈妈自己的出场选择",
+      "source": "references/category-script-library.md",
+      "locator": "## CAT13 妈妈自己的出场选择",
+      "kind": "scene-seed",
+      "category": "中老年女装",
+      "audience": "长辈穿着、本人或成年子女购买",
+      "story_seed": {
+        "hook": "女儿把暗色衣服递给妈妈，妈妈接住后放回去，自己拿起另一色；女儿动作停住。",
+        "progression": "可将实际商品的红色与日常暗色作比对，但不把红色说成所有妈妈都该穿。",
+        "ending": "沿用D06：帮她看，不替她做主。",
+        "product_involvement": "按商品图试穿，保持长辈参考身份和身材。"
+      },
+      "alias_of": "D06"
+    },
+    "CAT14": {
+      "title": "退休以后也有自己的队伍",
+      "source": "references/category-script-library.md",
+      "locator": "## CAT14 退休以后也有自己的队伍",
+      "kind": "scene-seed",
+      "category": "中老年女装",
+      "audience": "退休后有兴趣活动的成年人",
+      "story_seed": {
+        "hook": "家人打开门催她散步，却发现她穿好衣服正在练台步；镜头拉开揭示她已有自己的活动安排。",
+        "progression": "家人以为她只是出去散步，她正在为自己的走秀活动练习。",
+        "ending": "沿用已有母题结尾：家人改为支持与帮拍照。",
+        "product_involvement": "活动前一段练习即可，不必生成全场观众。"
+      },
+      "alias_of": "T-L18"
+    },
+    "CAT15": {
+      "title": "妈妈直播前的一句人话",
+      "source": "references/category-script-library.md",
+      "locator": "## CAT15 妈妈直播前的一句人话",
+      "kind": "scene-seed",
+      "category": "中老年女装",
+      "audience": "有自主表达欲的长辈与成年子女",
+      "story_seed": {
+        "hook": "女儿举着提词纸提示妈妈，妈妈伸手把纸轻轻按下，直接指向身上衣服的一处真实细节。",
+        "progression": "女儿担心妈妈讲不好，让她背模板；妈妈指向真实衣服细节，用自己日常选衣的话解释。",
+        "ending": "女儿放下提词纸：“就这么说，比我写的清楚。”",
+        "product_involvement": "拍开播前两人对话，不对主摄影机直播口播。"
+      }
+    },
+    "CAT16": {
+      "title": "幼儿园门口比的究竟是什么",
+      "source": "references/category-script-library.md",
+      "locator": "## CAT16 幼儿园门口比的究竟是什么",
+      "kind": "scene-seed",
+      "category": "童装/亲子装",
+      "audience": "照护者购买、儿童穿着",
+      "story_seed": {
+        "hook": "一位家长刚把童装品牌位置转向对方，另一人却把衣服转回正面，问起孩子自己选的颜色。",
+        "progression": "两位家长拿童装讨论，一人关注别人评价，一人转述孩子对颜色的真实偏好。",
+        "ending": "“明天让孩子选，我们负责按尺码买。”",
+        "product_involvement": "两位成人持适龄童装即可，儿童可不入画。"
+      }
+    },
+    "CAT17": {
+      "title": "离婚后的亲子装不是复合信号",
+      "source": "references/category-script-library.md",
+      "locator": "## CAT17 离婚后的亲子装不是复合信号",
+      "kind": "scene-seed",
+      "category": "童装/亲子装",
+      "audience": "共同照护的父母与儿童",
+      "story_seed": {
+        "hook": "母亲看到父亲拿出的亲子装，先将衣架停在两人之间没有接；父亲意识到这份礼物被理解成复合暗示。",
+        "progression": "母亲担心父亲借衣服改变关系；父亲说明只想让孩子按约定参加活动，不要求她一起穿。",
+        "ending": "“大人的事大人说，孩子只管开开心心去。”双方确认边界。",
+        "product_involvement": "成人拿独立的亲子款，儿童不必入画。"
+      }
+    },
+    "CAT18": {
+      "title": "姐弟不用穿成复制粘贴",
+      "source": "references/category-script-library.md",
+      "locator": "## CAT18 姐弟不用穿成复制粘贴",
+      "kind": "scene-seed",
+      "category": "童装/亲子装",
+      "audience": "二孩家庭照护者与适龄儿童",
+      "story_seed": {
+        "hook": "两位家长把同色童装同时摆好，一人又拿起另一色，打断一模一样才公平的安排。",
+        "progression": "父母担心孩子争抢，准备同色同款；讨论后决定让两个孩子各自挑喜欢的色，尺寸分别确认。",
+        "ending": "“公平是都能选，不是都得一样。”",
+        "product_involvement": "两个成人比较两套真实童装，分别收纳。"
+      }
+    },
+    "CAT19": {
+      "title": "第一次自己决定路线",
+      "source": "references/category-script-library.md",
+      "locator": "## CAT19 第一次自己决定路线",
+      "kind": "scene-seed",
+      "category": "运动/户外",
+      "audience": "成年新手与户外爱好者",
+      "story_seed": {
+        "hook": "同伴准备先走，女主伸手接过路线资料并自己指方向；对方停步，发现这次她主动带路。",
+        "progression": "骑行版本可在停车点推车交流，人物自己选路线，装备按当前真实商品。",
+        "ending": "沿用原结尾：同伴把决定权交给她，一起出发。",
+        "product_involvement": "出发前整理真实衣物；头盔等安全道具不冒充商品标配。"
+      },
+      "alias_of": "S03E06"
+    },
+    "CAT20": {
+      "title": "露营入场不是服装考试",
+      "source": "references/category-script-library.md",
+      "locator": "## CAT20 露营入场不是服装考试",
+      "kind": "scene-seed",
+      "category": "运动/户外",
+      "audience": "第一次参与露营的成年用户",
+      "story_seed": {
+        "hook": "女主拿起第二件外套准备再换，朋友递来一只轻便凳，打断她把露营当穿搭考试的紧张。",
+        "progression": "女主担心穿错融不进群；朋友请她先来帮忙摆好两人的位置，话题从被评价变为共同做事。",
+        "ending": "“先给自己找个座位，不用给衣服找标准答案。”",
+        "product_involvement": "一套参考服装，放下包、摆一只轻便凳即可。"
+      }
+    },
+    "CAT21": {
+      "title": "教练先问她想不想练",
+      "source": "references/category-script-library.md",
+      "locator": "## CAT21 教练先问她想不想练",
+      "kind": "scene-seed",
+      "category": "运动/健身",
+      "audience": "有运动意愿的成年穿着者",
+      "story_seed": {
+        "hook": "女主穿好运动服却捏住外套不肯放，教练没有抽走外套，而是把入门动作道具移到她面前等她选择。",
+        "progression": "女主把宽外套一直捏在手里，担心被看；教练不替她决定脱不脱，先问今天想学哪一个动作。",
+        "ending": "“先按你的节奏来，衣服选合身的。”女主自己决定开始。",
+        "product_involvement": "在地面平稳站姿中交流，真实参考服装不压缩体型。"
+      }
+    },
+    "CAT22": {
+      "title": "新住处的第一晚",
+      "source": "references/category-script-library.md",
+      "locator": "## CAT22 新住处的第一晚",
+      "kind": "scene-seed",
+      "category": "家居服/睡衣",
+      "audience": "独居者、搬家或生活阶段转换的人",
+      "story_seed": {
+        "hook": "满屋纸箱中，女主先抽出自己的睡衣；朋友抱着待整理的杂物停住，不理解她为何先拆这一件。",
+        "progression": "朋友以为先收整间屋，女主先找到自己的睡衣和坐处，建立最小生活秩序。",
+        "ending": "沿用已有收尾：今天先好好休息，明天再整理。",
+        "product_involvement": "穿好睡衣，放好箱子即可，不要求一秒收拾全屋。"
+      },
+      "alias_of": "S04E06"
+    },
+    "CAT23": {
+      "title": "居家办公的开工边界",
+      "source": "references/category-script-library.md",
+      "locator": "## CAT23 居家办公的开工边界",
+      "kind": "scene-seed",
+      "category": "家居服",
+      "audience": "需要区分休息与工作的居家活动者",
+      "story_seed": {
+        "hook": "伴侣端着聊天用的杯子靠近，女主已经换好家居服坐到工作位，转身轻轻示意现在是开工时间。",
+        "progression": "女主不是为了让别人看，而是为自己设开工时间；伴侣以为换衣就会高效，她请对方别把会议时间当聊天时间。",
+        "ending": "“衣服帮我记时间，事情还是得我自己做。”对方关好门。",
+        "product_involvement": "只在参考确有不同造型时切换；一套家居服也可整理后入座。"
+      }
+    },
+    "CAT24": {
+      "title": "改造男友先别扔他的衣服",
+      "source": "references/category-script-library.md",
+      "locator": "## CAT24 改造男友先别扔他的衣服",
+      "kind": "scene-seed",
+      "category": "男装",
+      "audience": "成年男性穿着、本人或伴侣购买",
+      "story_seed": {
+        "hook": "女友把旧衣举到收纳袋上方，男友伸手接住，没有让她直接丢进去；两人视线从衣服移到彼此。",
+        "progression": "女友准备淘汰他的旧款；男友表达不想全变另一个人，两人保留一件他喜欢的做搭配。",
+        "ending": "“新衣服一起挑，旧衣服先问我。”女友把旧衣放回。",
+        "product_involvement": "实际提供男装参考后才写新的搭配，角色身形不变。"
+      }
+    },
+    "CAT25": {
+      "title": "西装先问去见谁",
+      "source": "references/category-script-library.md",
+      "locator": "## CAT25 西装先问去见谁",
+      "kind": "scene-seed",
+      "category": "男装/职业装",
+      "audience": "需要正式出场的成年男性",
+      "story_seed": {
+        "hook": "顾客准备按价格指一套西装，裁缝把两个衣架并排放下，先问这次要去见谁，打断只按价格选择的过程。",
+        "progression": "顾客以为价格决定出场资格；裁缝问用途，才知道他要在女儿婚礼上讲话，顾客从比价转为讲自己想怎样出现。",
+        "ending": "“先让我穿着自然，别让女儿只看见衣服。”",
+        "product_involvement": "成衣只展示真实结构；无定制资料不演量身改货。"
+      }
+    },
+    "CAT26": {
+      "title": "爸爸也得出现在合照里",
+      "source": "references/category-script-library.md",
+      "locator": "## CAT26 爸爸也得出现在合照里",
+      "kind": "scene-seed",
+      "category": "男装",
+      "audience": "父亲穿着、本人或成年子女购买",
+      "story_seed": {
+        "hook": "爸爸穿好新衣却顺手接过相机准备替女儿拍，女儿没有站到镜头前，而是把他拉到自己身旁。",
+        "progression": "爸爸误解女儿计划，仍习惯给女儿拿相机；女儿把相机放到一旁，说明今天要拍两人都在的照片。",
+        "ending": "“以前都是你拍我，今天该让照片里有你。”",
+        "product_involvement": "父亲穿参考服装，女儿帮理衣领，面对角色相机不面对主机。"
+      }
+    },
+    "CAT27": {
+      "title": "婚纱第一张照片先给谁",
+      "source": "references/category-script-library.md",
+      "locator": "## CAT27 婚纱第一张照片先给谁",
+      "kind": "scene-seed",
+      "category": "婚纱/礼服",
+      "audience": "成年新娘、为关系留纪念的人",
+      "story_seed": {
+        "hook": "店员举手机准备把试纱照发给新郎，新娘轻轻拦住，先接过手机认真看照片。",
+        "progression": "店员以为新娘不满意；新娘说明第一张想先给妈妈看，因为过去每次出门都是她陪选衣。",
+        "ending": "店员放下急着展示的手机：“您先选喜欢的那张。”",
+        "product_involvement": "新娘实际试穿，不改参考款式，角色手机不显示文字界面。"
+      }
+    },
+    "CAT28": {
+      "title": "前任的婚纱委托",
+      "source": "references/category-script-library.md",
+      "locator": "## CAT28 前任的婚纱委托",
+      "kind": "scene-seed",
+      "category": "婚纱/礼服",
+      "audience": "喜欢成年关系边界与设计行业故事的人",
+      "story_seed": {
+        "hook": "旧关系里的客人把参考放到设计师面前，设计师看清后手指停住，再把目光移向对方；旧设计引出未说完的关系。",
+        "progression": "设计师遇到旧关系中的对手，对方仍带来她旧设计的要求；设计师拒绝把过去复刻一遍，转而介绍当前真实新款。",
+        "ending": "“衣服我可以介绍，决定请你自己做。”对方第一次停止比较旧关系。",
+        "product_involvement": "看现有礼服与挂架，不实际剪改或展示可读设计稿。"
+      }
+    },
+    "EP01": {
+      "title": "皮衣：介绍越认真，越像在替自己挑",
+      "source": "references/product-led-examples.md",
+      "locator": "## EP01 皮衣：介绍越认真，越像在替自己挑",
+      "kind": "example-version",
+      "alias_of": "ORIG-B1"
+    },
+    "EP02": {
+      "title": "机能上衣：认可新款，也不放弃自己的选择",
+      "source": "references/product-led-examples.md",
+      "locator": "## EP02 机能上衣：认可新款，也不放弃自己的选择",
+      "kind": "example-version",
+      "alias_of": "CAT24"
+    }
+  },
+  "selection_requirements": [
+    "先读产品可确认特征与候选穿着者/购买者需求",
+    "从具体库内故事挑选，跨产品查占用",
+    "钩子先设计为0–3秒动作、发现、对话触发或运镜揭示",
+    "题材名和营销钩子不直接写成人物台词",
+    "价格、功能、测评和市场数据需有依据"
+  ]
+}

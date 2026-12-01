@@ -246,6 +246,21 @@ account; long/noisy videos, all thinking settings, and the full 65,536-token
 output limit were not live-tested. The prior 3.7 Flash 502 remains evidence of
 an intermittent provider error, despite the successful fresh test.
 
+### Skill Prompt and Video Info
+
+`ComfyUI-LLM 加载 Skill 提示词` returns a bundled skill's `SKILL.md` followed
+by every Markdown file under its `references/`, for use as the `system_prompt`
+of a plain Gemini / Qwen node. It suits small skills without scripts, such as
+`video-to-prompt`; large or script-based skills belong in the Agent node.
+`ComfyUI-LLM 视频参数` measures a `VIDEO`'s duration, resolution, aspect
+ratio, frame rate and audio presence (PyAV, no model call) as one Chinese line
+to append to the user prompt.
+
+The short-drama skills `fashion-drama-video-prompts` (短剧原创剧本) and
+`video-to-prompt` (短剧复刻) are stored unchanged under `skills/短剧原创剧本/`
+and `skills/短剧复刻/`. Workflows select them explicitly; keyword auto-routing
+does not target them.
+
 ### Agent node
 
 With distributed scheduling enabled, `ComfyUI-LLM Agent SDK` now uses the

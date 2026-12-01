@@ -61,6 +61,7 @@ from .bailian import (
     transcribe_video,
 )
 from .video_nodes import LLMVideoOutput
+from .skill_prompt_nodes import SkillPromptNode, VideoInfoNode
 
 
 def _api_guidance(exc):
@@ -313,6 +314,8 @@ SKILL_LABELS = {
     "outfit-flatlay-stylist": "服装搭配平铺",
     "print-pattern-derivation": "印花图案衍生",
     "world-buyer": "世界服装买手",
+    "fashion-drama-video-prompts": "短剧原创剧本",
+    "video-to-prompt": "短剧复刻（视频转提示词）",
 }
 
 
@@ -727,6 +730,8 @@ NODE_CLASS_MAPPINGS = {
     f"{NODE_PREFIX} Agent SDK": AgentSDKNode,
     f"{NODE_PREFIX} Agent Task": AgentTaskNode,
     f"{NODE_PREFIX} Video Output": LLMVideoOutput,
+    f"{NODE_PREFIX} Skill Prompt": SkillPromptNode,
+    f"{NODE_PREFIX} Video Info": VideoInfoNode,
 }
 
 NODE_DISPLAY_NAME_MAPPINGS = {name: name for name in NODE_CLASS_MAPPINGS}
@@ -734,3 +739,5 @@ NODE_DISPLAY_NAME_MAPPINGS[f"{NODE_PREFIX} Qwen Bailian"] = f"{NODE_PREFIX} Qwen
 NODE_DISPLAY_NAME_MAPPINGS[f"{NODE_PREFIX} Bailian ASR"] = f"{NODE_PREFIX} 百炼 ASR 转写"
 NODE_DISPLAY_NAME_MAPPINGS[f"{NODE_PREFIX} Agent SDK"] = f"{NODE_PREFIX} Agent Node"
 NODE_DISPLAY_NAME_MAPPINGS[f"{NODE_PREFIX} Agent Task"] = f"{NODE_PREFIX} 独立 Agent 任务"
+NODE_DISPLAY_NAME_MAPPINGS[f"{NODE_PREFIX} Skill Prompt"] = f"{NODE_PREFIX} 加载 Skill 提示词"
+NODE_DISPLAY_NAME_MAPPINGS[f"{NODE_PREFIX} Video Info"] = f"{NODE_PREFIX} 视频参数"

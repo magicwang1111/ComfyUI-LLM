@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "history_coverage": "仅回填本聊天中能明确对应当前索引的已用剧情，并非所有聊天的全量记录。新增选稿须同时检查可见聊天历史和此台账。",
+  "products": {
+    "product-basic-roundneck-colors": {
+      "label": "圆领修身长袖针织打底衫同款多色",
+      "note": "黑/粉/米/灰等颜色属于同一产品；两人穿搭不是两款主推商品。"
+    },
+    "product-cream-hooded-jacket": {
+      "label": "米白连帽冲锋衣搭配紫色内搭、浅紫长裤",
+      "note": "本聊天中已给过咖啡山顶、路线争执与系鞋带故事。"
+    },
+    "product-sleepwear-unspecified": {
+      "label": "睡衣剧情，尚未给具体商品图",
+      "note": "暂占用已发出的睡衣剧情；后续首个实际睡衣商品需先核对是否承接本产品，不把其他新睡衣自动认成同款。"
+    },
+    "product-graygreen-waffle-halfzip-arm-pockets": {
+      "label": "浅灰偏绿华夫格立领半拉链上衣，双上臂拉链袋",
+      "note": "Product identity must be checked against references by the author."
+    },
+    "product-brown-shearling-look-collar-leather-jacket": {
+      "label": "深棕皮质短外套：灰褐短密颗粒绒紧凑翻领、双翻盖大贴袋、罗纹袖口下摆",
+      "note": "同一产品的毛领经实物细节纠正：短密不规则卷曲绒簇，左右领片有明确领角，自然向下翻折；不扩大成长毛披肩领。此为外观记录，不证明真皮或真毛成分。"
+    },
+    "product-cream-pile-standcollar-striped-knit-set": {
+      "label": "奶油色立领全拉链绒感外套、杂色条纹毛衣、奶油色宽松长裤叠穿套装",
+      "note": "Product identity must be checked against references by the author."
+    }
+  },
+  "bindings": {
+    "EX01": {
+      "product_id": "product-basic-roundneck-colors",
+      "source_script_id": "EX01",
+      "first_used_at": null,
+      "origin": "visible-chat-backfill",
+      "note": "使用时间未逐条核实，保留为空。"
+    },
+    "D08": {
+      "product_id": "product-basic-roundneck-colors",
+      "source_script_id": "D08",
+      "first_used_at": null,
+      "origin": "visible-chat-backfill",
+      "note": "使用时间未逐条核实，保留为空。"
+    },
+    "S03E01": {
+      "product_id": "product-cream-hooded-jacket",
+      "source_script_id": "S03E01",
+      "first_used_at": null,
+      "origin": "visible-chat-backfill",
+      "note": "使用时间未逐条核实，保留为空。"
+    },
+    "D09": {
+      "product_id": "product-cream-hooded-jacket",
+      "source_script_id": "D09",
+      "first_used_at": null,
+      "origin": "visible-chat-backfill",
+      "note": "使用时间未逐条核实，保留为空。"
+    },
+    "EX02": {
+      "product_id": "product-sleepwear-unspecified",
+      "source_script_id": "EX02",
+      "first_used_at": null,
+      "origin": "visible-chat-backfill",
+      "note": "使用时间未逐条核实，保留为空。"
+    },
+    "D10": {
+      "product_id": "product-sleepwear-unspecified",
+      "source_script_id": "D10",
+      "first_used_at": null,
+      "origin": "visible-chat-backfill",
+      "note": "使用时间未逐条核实，保留为空。"
+    },
+    "CAT24": {
+      "product_id": "product-graygreen-waffle-halfzip-arm-pockets",
+      "source_script_id": "CAT24",
+      "first_used_at": "2026-11-27T03:42:36.361137+00:00",
+      "origin": "allocation"
+    },
+    "CAT20": {
+      "product_id": "product-graygreen-waffle-halfzip-arm-pockets",
+      "source_script_id": "CAT20",
+      "first_used_at": "2026-11-27T03:42:36.392118+00:00",
+      "origin": "allocation"
+    },
+    "CAT26": {
+      "product_id": "product-graygreen-waffle-halfzip-arm-pockets",
+      "source_script_id": "CAT26",
+      "first_used_at": "2026-11-27T03:42:36.423646+00:00",
+      "origin": "allocation"
+    },
+    "S03E03": {
+      "product_id": "product-graygreen-waffle-halfzip-arm-pockets",
+      "source_script_id": "S03E03",
+      "first_used_at": "2026-11-27T03:42:36.454667+00:00",
+      "origin": "allocation"
+    },
+    "T-L19": {
+      "product_id": "product-graygreen-waffle-halfzip-arm-pockets",
+      "source_script_id": "T-L19",
+      "first_used_at": "2026-11-27T03:42:36.485538+00:00",
+      "origin": "allocation"
+    },
+    "ORIG-B1": {
+      "product_id": "product-brown-shearling-look-collar-leather-jacket",
+      "source_script_id": "ORIG-B1",
+      "first_used_at": "2026-11-27T06:05:00.294738+00:00",
+      "origin": "allocation"
+    },
+    "S03E05": {
+      "product_id": "product-cream-pile-standcollar-striped-knit-set",
+      "source_script_id": "S03E05",
+      "first_used_at": "2026-11-30T02:10:14.244128+00:00",
+      "origin": "allocation"
+    },
+    "S01E05": {
+      "product_id": "product-cream-pile-standcollar-striped-knit-set",
+      "source_script_id": "S01E05",
+      "first_used_at": "2026-11-30T02:13:05.795902+00:00",
+      "origin": "allocation"
+    }
+  },
+  "unmapped_history_notes": [
+    "本聊天还有米白系带上衣格纹裙、摩卡棕内衣配黑灰短裤的已用剧情；其全部历史版本未在本台账逐一回填。",
+    "例如内衣情人节抄购物车、婆媳嫌素却问链接等核心已在聊天出现，选新产品时须对照可见历史，不能因暂缺编号而再用。"
+  ]
+}
