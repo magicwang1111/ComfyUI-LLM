@@ -21,8 +21,9 @@ from .llm import (
     DEFAULT_TIMEOUT,
     RETRYABLE_HTTP_STATUS_CODES,
     _error_message,
+    _encode_png,
+    _image_batch_array,
     _positive_int,
-    encode_single_image,
     load_config,
 )
 from .models import THINKING_LEVELS, VIDEO_SYSTEM_PROMPT  # noqa: F401 (re-export)
@@ -133,8 +134,9 @@ def build_bailian_payload(model, thinking_level, system_prompt, user_prompt, ima
         content = []
         if video_url:
             content.append({"type": "video_url", "video_url": {"url": video_url}})
-        if image_b64:
-            content.append({"type": "image_url", "image_url": {"url": f"data:image/png;base64,{image_b64}"}})
+        # One image_url part per batch frame, in batch order (str kept for single-image callers).
+        for data in ([image_b64] if isinstance(image_b64, str) else image_b64 or ()):
+            content.append({"type": "image_url", "image_url": {"url": f"data:image/png;base64,{data}"}})
         content.append({"type": "text", "text": user_prompt})
     else:
         content = user_prompt
@@ -396,7 +398,12 @@ async def transcribe_video(video, language="auto", timestamps=True, diarization=
 
 
 async def generate_bailian(model, thinking_level, system_prompt, user_prompt, image=None, video=None):
-    image_b64 = encode_single_image(image) if image is not None else None
+    image_b64 = None
+    if image is not None:
+        batch = _image_batch_array(image)
+        if len(batch) == 0:
+            raise ValueError("IMAGE batch must contain at least one image.")
+        image_b64 = [_encode_png(frame) for frame in batch]
     client = create_bailian_client()
     try:
         video_url = await video_reference(client, model, video) if video is not None else None

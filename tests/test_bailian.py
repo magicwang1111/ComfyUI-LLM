@@ -131,6 +131,33 @@ class BailianTests(unittest.TestCase):
         self.assertEqual(messages[0]["content"], models.VIDEO_SYSTEM_PROMPT)
         self.assertEqual(messages[1]["content"][0]["video_url"]["url"], "data:;base64,dnZ2dnZ2dnZ2dnZ2dnZ2dg==")
 
+    def test_image_batch_sends_every_frame_after_video(self):
+        import numpy as np
+        seen = {}
+
+        def handler(request):
+            seen["body"] = json.loads(request.content)
+            return httpx.Response(200, content=STREAM)
+
+        batch = np.zeros((3, 4, 4, 3), dtype=np.float32)
+        batch[1] = 1.0
+        with patch.object(bailian, "create_bailian_client", return_value=make_client(handler)):
+            asyncio.run(nodes.BailianQwenNode().generate(
+                model="qwen3.8-omni-flash", system_prompt="sys", user_prompt="写提示词",
+                image=batch, video=FakeVideo(),
+            ))
+        content = seen["body"]["messages"][1]["content"]
+        self.assertEqual([part["type"] for part in content], ["video_url", "image_url", "image_url", "image_url", "text"])
+        urls = [part["image_url"]["url"] for part in content[1:4]]
+        self.assertTrue(all(url.startswith("data:image/png;base64,") for url in urls))
+        self.assertNotEqual(urls[0], urls[1])
+        self.assertEqual(urls[0], urls[2])
+
+    def test_single_image_string_still_supported(self):
+        payload = bailian.build_bailian_payload("qwen3.8-flash", "low", "", "看图", image_b64="QUJD")
+        content = payload["messages"][0]["content"]
+        self.assertEqual(content[0], {"type": "image_url", "image_url": {"url": "data:image/png;base64,QUJD"}})
+
     def test_retries_502_then_reports_400(self):
         statuses = iter([502, 400])
 
