@@ -16,6 +16,7 @@ HTTP errors and failures after connecting do not trigger endpoint switching.
 - `ComfyUI-LLM Qwen 百炼` (direct Alibaba Cloud Model Studio, video input)
 - `ComfyUI-LLM 百炼 ASR 转写` (speech-to-text for a VIDEO)
 - `ComfyUI-LLM Agent Node`
+- `ComfyUI-LLM 加载 Skill 提示词`, `视频参数`, `拆分分段提示词`, `拼接分段视频` (short-drama helpers)
 
 GPT, Claude, Gemini, and Qwen accept one optional ComfyUI `IMAGE` for image
 understanding. DeepSeek is text-only. The provider nodes return:
@@ -125,7 +126,8 @@ come from the `BAILIAN_API_KEY` or `DASHSCOPE_API_KEY` environment variable.
 Vapeur nodes.
 
 Inputs: `model`, `thinking_level`, `system_prompt`, `user_prompt`, optional
-`image` and optional `video`. With video connected and the default system
+`image` and optional `video`. An `IMAGE` batch sends every frame as its own
+`image_url` part, in batch order, after the video. With video connected and the default system
 prompt unchanged, it uses the same video voice-over instructions as Gemini.
 Requests are always streamed (Qwen3.5-Omni rejects non-streaming calls) and
 merged into one `chat.completion`-shaped `response_json`.
@@ -256,10 +258,19 @@ of a plain Gemini / Qwen node. It suits small skills without scripts, such as
 ratio, frame rate and audio presence (PyAV, no model call) as one Chinese line
 to append to the user prompt.
 
+`ComfyUI-LLM 拆分分段提示词` splits one answer into the prompts written under
+`【第1段提示词】` and `【第2段提示词】` (each marker on its own line), plus the
+text after `【剪辑说明】`; it fails instead of guessing when the markers are
+missing or out of order. `ComfyUI-LLM 拼接分段视频` joins two saved MP4 paths
+(for example the Wan3 / Seedance preview nodes' `file_path`) in order, keeping
+each segment's audio, and saves the result under `output/`. Together they turn
+two independently generated 30-second segments into one 60-second video.
+
 The short-drama skills `fashion-drama-video-prompts` (短剧原创剧本) and
 `video-to-prompt` (短剧复刻) are stored unchanged under `skills/短剧原创剧本/`
 and `skills/短剧复刻/`. Workflows select them explicitly; keyword auto-routing
-does not target them.
+does not target them. Both deliver text only, so the Agent node does not
+require an image artifact for them.
 
 ### Agent node
 

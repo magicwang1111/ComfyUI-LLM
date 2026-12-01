@@ -62,6 +62,7 @@ from .bailian import (
 )
 from .video_nodes import LLMVideoOutput
 from .skill_prompt_nodes import SkillPromptNode, VideoInfoNode
+from .segment_nodes import ConcatVideoFilesNode, SplitSegmentsNode
 
 
 def _api_guidance(exc):
@@ -732,6 +733,8 @@ NODE_CLASS_MAPPINGS = {
     f"{NODE_PREFIX} Video Output": LLMVideoOutput,
     f"{NODE_PREFIX} Skill Prompt": SkillPromptNode,
     f"{NODE_PREFIX} Video Info": VideoInfoNode,
+    f"{NODE_PREFIX} Split Segments": SplitSegmentsNode,
+    f"{NODE_PREFIX} Concat Video Files": ConcatVideoFilesNode,
 }
 
 NODE_DISPLAY_NAME_MAPPINGS = {name: name for name in NODE_CLASS_MAPPINGS}
@@ -741,3 +744,5 @@ NODE_DISPLAY_NAME_MAPPINGS[f"{NODE_PREFIX} Agent SDK"] = f"{NODE_PREFIX} Agent N
 NODE_DISPLAY_NAME_MAPPINGS[f"{NODE_PREFIX} Agent Task"] = f"{NODE_PREFIX} 独立 Agent 任务"
 NODE_DISPLAY_NAME_MAPPINGS[f"{NODE_PREFIX} Skill Prompt"] = f"{NODE_PREFIX} 加载 Skill 提示词"
 NODE_DISPLAY_NAME_MAPPINGS[f"{NODE_PREFIX} Video Info"] = f"{NODE_PREFIX} 视频参数"
+NODE_DISPLAY_NAME_MAPPINGS[f"{NODE_PREFIX} Split Segments"] = f"{NODE_PREFIX} 拆分分段提示词"
+NODE_DISPLAY_NAME_MAPPINGS[f"{NODE_PREFIX} Concat Video Files"] = f"{NODE_PREFIX} 拼接分段视频"
