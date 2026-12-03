@@ -13,6 +13,7 @@ except ImportError:  # Allows the lightweight unit-test runtime outside ComfyUI.
 from .agent_worker_client import AgentWorkerClient, current_task_environment
 from .fashion_delivery import current_identity, record_outputs
 from .artifact_store import (
+    _comfy_directory,
     ArtifactRecord,
     LocalArtifactStore,
     publish_records,
@@ -31,6 +32,7 @@ from .llm import (
     VapeurAPIError,
     build_request,
     create_runtime_client,
+    encode_mp4,
     encode_video,
     estimate_gpt_cost,
     extract_text,
@@ -181,20 +183,29 @@ class GeminiLLMNode(_BaseLLMNode):
     def INPUT_TYPES(cls):
         inputs = super().INPUT_TYPES()
         inputs["optional"]["video"] = ("VIDEO",)
+        inputs["optional"]["original_mp4"] = ("STRING", {"forceInput": True})
         return inputs
 
     async def generate(
         self, model, thinking_level=DEFAULT_THINKING_LEVEL,
-        system_prompt=DEFAULT_SYSTEM_PROMPT, user_prompt="", image=None, video=None,
+        system_prompt=DEFAULT_SYSTEM_PROMPT, user_prompt="", image=None, video=None, original_mp4=None,
     ):
-        if video is None:
+        if original_mp4 and video is not None:
+            raise ValueError("Connect either video or original_mp4.")
+        if video is None and not original_mp4:
             return await super().generate(model, thinking_level, system_prompt, user_prompt, image)
         if system_prompt == DEFAULT_SYSTEM_PROMPT:
             system_prompt = VIDEO_SYSTEM_PROMPT
         path, payload = build_request(
             self.PROVIDER, model, thinking_level, system_prompt, user_prompt, image,
         )
-        video_b64 = await asyncio.to_thread(encode_video, video)
+        if original_mp4:
+            source = Path(original_mp4).resolve()
+            if source.suffix.lower() != ".mp4" or not source.is_relative_to(_comfy_directory("output")):
+                raise ValueError("original_mp4 must be an MP4 in the ComfyUI output directory.")
+            video_b64 = await asyncio.to_thread(encode_mp4, source)
+        else:
+            video_b64 = await asyncio.to_thread(encode_video, video)
         payload["contents"][0]["parts"].append(
             {"inlineData": {"mimeType": "video/mp4", "data": video_b64}}
         )

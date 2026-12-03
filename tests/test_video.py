@@ -1,6 +1,7 @@
 import asyncio
 import base64
 import io
+import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -23,6 +24,18 @@ class FakeVideo:
 
 
 class VideoTests(unittest.TestCase):
+    def test_original_mp4_preserves_bytes_and_checks_output_directory(self):
+        client = FakeClient()
+        with tempfile.TemporaryDirectory() as directory, patch.object(nodes, "_comfy_directory", return_value=Path(directory).resolve()), patch.object(nodes, "create_runtime_client", return_value=client):
+            source = Path(directory) / "wan.mp4"
+            source.write_bytes(bytes(range(256)))
+            node = nodes.GeminiLLMNode()
+            asyncio.run(node.generate(model="gemini-3.5-flash", user_prompt="describe", original_mp4=str(source)))
+            data = client.calls[0][2]["contents"][0]["parts"][-1]["inlineData"]["data"]
+            self.assertEqual(base64.b64decode(data), source.read_bytes())
+            with self.assertRaises(ValueError):
+                asyncio.run(node.generate(model="gemini-3.5-flash", user_prompt="describe", original_mp4=str(source.parent.parent / "outside.mp4")))
+
     def test_only_gemini_exposes_video(self):
         self.assertEqual(nodes.GeminiLLMNode.INPUT_TYPES()["optional"]["video"], ("VIDEO",))
         self.assertNotIn("video", nodes.GPTLLMNode.INPUT_TYPES()["optional"])

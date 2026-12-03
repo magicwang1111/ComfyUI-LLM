@@ -37,12 +37,16 @@ def encode_video(video):
     with tempfile.TemporaryDirectory(prefix="comfyui-llm-video-") as directory:
         path = Path(directory) / "input.mp4"
         video.save_to(str(path), format="mp4", codec="h264")
-        size = path.stat().st_size
-        if not size:
-            raise ValueError("VIDEO input is empty.")
-        if size > MAX_INLINE_VIDEO_BYTES:
-            raise ValueError("VIDEO input is too large (local limit: 64 MiB). Trim or compress it first.")
-        return base64.b64encode(path.read_bytes()).decode("ascii")
+        return encode_mp4(path)
+
+
+def encode_mp4(path):
+    size = path.stat().st_size
+    if not size:
+        raise ValueError("VIDEO input is empty.")
+    if size > MAX_INLINE_VIDEO_BYTES:
+        raise ValueError("VIDEO input is too large (local limit: 64 MiB). Trim or compress it first.")
+    return base64.b64encode(path.read_bytes()).decode("ascii")
 
 
 def sample_qwen_video(video, frame_count=16):
