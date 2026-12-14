@@ -21,7 +21,10 @@ MODEL_SPECS = {
     "gpt": {
         "default": "gpt-5.5",
         "models": {
-            # Vapeur GPT text catalog, checked 2026-11-04; GPT-6.1 Sol output limit from OpenAI docs.
+            # Vapeur GPT text catalog, checked 2026-12-14.
+            "gpt-6.3-astra": {"max_tokens": 128000, "vision": True, "min_thinking": "low"},
+            "gpt-6.2-astra": {"max_tokens": 128000, "vision": True, "min_thinking": "low"},
+            "gpt-6.2-sol": {"max_tokens": 128000, "vision": True, "min_thinking": "low"},
             "gpt-6.1-terra": {"max_tokens": 128000, "vision": True},
             "gpt-6.1-sol": {"max_tokens": 128000, "vision": True, "min_thinking": "low"},
             "gpt-6-astra": {"max_tokens": 128000, "vision": True, "min_thinking": "low"},
@@ -147,6 +150,22 @@ MODEL_SPECS = {
 
 # Vapeur model-square prices, checked 2026-11-04. USD per 1M tokens.
 GPT_PRICING = {
+    # GPT-6.2 and 6.3 prices checked 2026-12-14.
+    "gpt-6.3-astra": {
+        "standard": {"input": 8, "cached_input": 0.4, "output": 40},
+        "long_context": {"input": 16, "cached_input": 0.8, "output": 60},
+        "long_context_threshold": 272000,
+    },
+    "gpt-6.2-astra": {
+        "standard": {"input": 8, "cached_input": 0.4, "output": 40},
+        "long_context": {"input": 16, "cached_input": 0.8, "output": 60},
+        "long_context_threshold": 272000,
+    },
+    "gpt-6.2-sol": {
+        "standard": {"input": 2, "cached_input": 0.1, "output": 10},
+        "long_context": {"input": 4, "cached_input": 0.2, "output": 15},
+        "long_context_threshold": 272000,
+    },
     "gpt-6.1-terra": {
         "standard": {"input": 1, "cached_input": 0.05, "output": 5},
         "long_context": {"input": 2, "cached_input": 0.1, "output": 7.5},

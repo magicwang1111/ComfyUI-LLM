@@ -34,12 +34,14 @@ voice-over delivery. It remains editable in every node.
 
 ### GPT model list
 
-The dropdown includes all 30 GPT text models in Vapeur's
-[model hub](https://vapeur.ai/model-square), checked **2026-11-04**. The default
+The dropdown includes all 33 GPT text models in Vapeur's
+[model hub](https://vapeur.ai/model-square), checked **2026-12-14**. The default
 remains `gpt-5.5`. Restart ComfyUI and refresh the browser after updating.
 
 | Series | Models |
 | --- | --- |
+| 6.3 | `gpt-6.3-astra` |
+| 6.2 | `gpt-6.2-astra`, `gpt-6.2-sol` |
 | 6.1 | `gpt-6.1-terra`, `gpt-6.1-sol` |
 | 6 | `gpt-6-astra`, `gpt-6-sol`, `gpt-6-luna` |
 | 5.6 | `gpt-5.6-sol`, `gpt-5.6-terra`, `gpt-5.6-luna` |
@@ -56,8 +58,8 @@ disable reasoning use their minimum supported level; GPT-5 Pro always uses
 `high`. The original GPT-5 / mini / nano map `off` to `minimal`.
 
 GPT-6.1 Sol uses the official [128,000-token output limit](https://developers.openai.com/api/docs/models/gpt-6.1-sol),
-correcting the hub's 1,280,000 entry. Prices for all listed models, including
-the changed GPT-5.6 rates, come from the same Vapeur catalog snapshot. Cost
+correcting the hub's 1,280,000 entry. GPT-6.2 and 6.3 use a 128,000-token request cap
+and Vapeur prices checked on 2026-12-14. Earlier rates date to 2026-11-04. Cost
 estimates cover input, cached input and output tokens; they exclude cache-write
 charges, service-tier adjustments and account discounts. Image-generation
 models use a different API and are not included in this text node.

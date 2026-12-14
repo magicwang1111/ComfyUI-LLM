@@ -20,6 +20,9 @@ class GPTCatalogTests(unittest.TestCase):
 
     def test_reasoning_limits_and_non_reasoning_models(self):
         for model, level, expected in [
+            ("gpt-6.3-astra", "off", "low"),
+            ("gpt-6.2-astra", "off", "low"),
+            ("gpt-6.2-sol", "off", "low"),
             ("gpt-6.1-sol", "off", "low"), ("gpt-6-astra", "off", "low"),
             ("gpt-6.1-terra", "off", "none"), ("gpt-6-luna", "off", "none"),
             ("gpt-5", "off", "minimal"), ("gpt-5.4-pro", "low", "medium"),
