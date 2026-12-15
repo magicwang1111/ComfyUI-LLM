@@ -51,6 +51,18 @@ function scheduleSkillOptionsRefresh(node) {
     });
 }
 
+// Keep widget order and values intact for previously saved workflows.
+const INTERNAL_WIDGETS = new Set(["output_dir", "input_path", "publish_to_oss", "video_fps"]);
+
+function hideInternalWidgets(node) {
+    for (const widget of node.widgets ?? []) {
+        if (!INTERNAL_WIDGETS.has(widget.name)) continue;
+        widget.hidden = true;
+        widget.computeSize = () => [0, -4];
+        widget.draw = () => {};
+    }
+}
+
 function removeLegacyOutputs(node) {
     for (let index = (node.outputs?.length || 0) - 1; index >= 0; index -= 1) {
         if (LEGACY_OUTPUTS.has(node.outputs[index]?.name)) {
@@ -73,31 +85,16 @@ app.registerExtension({
         const originalOnNodeCreated = nodeType.prototype.onNodeCreated;
         nodeType.prototype.onNodeCreated = function () {
             const result = originalOnNodeCreated?.apply(this, arguments);
+            hideInternalWidgets(this);
             removeLegacyOutputs(this);
             scheduleSkillOptionsRefresh(this);
-            if (nodeData.name === "ComfyUI-LLM Qwen Agent") return result;
-            const outputDir = this.widgets?.find((widget) => widget.name === "output_dir");
-            if (outputDir) {
-                outputDir.computeSize = () => [0, -4];
-                outputDir.draw = () => {};
-            }
-            const inputPath = this.widgets?.find((widget) => widget.name === "input_path");
-            if (inputPath) {
-                inputPath.computeSize = () => [0, -4];
-                inputPath.draw = () => {};
-            }
-            const publishToOss = this.widgets?.find((widget) => widget.name === "publish_to_oss");
-            if (publishToOss) {
-                publishToOss.computeSize = () => [0, -4];
-                publishToOss.draw = () => {};
-            }
-
             return result;
         };
 
         const originalOnConfigure = nodeType.prototype.onConfigure;
         nodeType.prototype.onConfigure = function () {
             const result = originalOnConfigure?.apply(this, arguments);
+            hideInternalWidgets(this);
             removeLegacyOutputs(this);
             scheduleSkillOptionsRefresh(this);
             return result;

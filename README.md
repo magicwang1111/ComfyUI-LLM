@@ -296,7 +296,8 @@ editing need separate Vapeur credentials.
   two turns for a tool call and the answer. The default is 12.
 - For text or images alone, including a prior LLM node's report connected
   to `prompt`, the planner skips Omni. Outputs are images, text and video.
-- `video_fps=0` leaves sampling to the service. Higher sampling may cost more.
+- The node hides `output_dir`, `input_path`, `publish_to_oss` and `video_fps`
+  while retaining saved values. New nodes use the service's default video sampling.
   The worker checks file metadata and flags strong frame changes for clips
   up to 120 seconds. These timestamps are candidates and may include motion
   or flashes. Review dialogue and timing before publication.
