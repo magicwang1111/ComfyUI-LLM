@@ -1,7 +1,7 @@
 import { app } from "../../../scripts/app.js";
 import { api } from "../../../scripts/api.js";
 
-const NODES = new Set(["ComfyUI-LLM Agent Task", "ComfyUI-LLM Agent SDK"]);
+const NODES = new Set(["ComfyUI-LLM Agent Task", "ComfyUI-LLM Qwen Agent", "ComfyUI-LLM Agent SDK"]);
 const BASE = "/llm/agent-tasks";
 const LABELS = {
     staged: "正在保存工作流",

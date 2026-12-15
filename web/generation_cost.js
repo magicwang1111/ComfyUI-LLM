@@ -4,6 +4,7 @@ import { ComfyWidgets } from "../../scripts/widgets.js";
 const COST_NODE_NAMES = new Set([
     "ComfyUI-LLM GPT",
     "ComfyUI-LLM Agent SDK",
+    "ComfyUI-LLM Qwen Agent",
 ]);
 
 function removeLegacyCostOutput(node) {

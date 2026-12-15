@@ -33,15 +33,28 @@ async def _run(job):
     llm = _module("llm")
     skills_runtime = _module("skills_runtime")
 
-    runtime_config = llm.resolve_runtime_config()
+    provider = job.get("agent_provider", "vapeur")
+    if provider == "bailian":
+        qwen = _module("qwen_agent")
+        runtime_config = _module("bailian").resolve_bailian_config()
+        runtime_type = qwen.QwenRuntime
+        options = {"base_url": runtime_config["base_url"], "media": job.get("media")}
+        image_client = qwen.LazyImageClient(job["image_model"])
+    elif provider == "vapeur":
+        runtime_config = llm.resolve_runtime_config()
+        runtime_type = agent_runtime.AgentRuntime
+        options = {}
+        image_client = image_tools.create_image_client(job["image_model"], runtime_config)
+    else:
+        raise ValueError("Unsupported Agent provider.")
     store = artifact_store.LocalArtifactStore(
         job["output_root"],
         job_id=job["job_id"],
         job_dir=job["job_dir"],
         flat_outputs=bool(job.get("flat_outputs")),
     )
-    image_client = image_tools.create_image_client(job["image_model"], runtime_config)
-    runtime = agent_runtime.AgentRuntime(
+    runtime = runtime_type(
+        **options,
         registry=skills_runtime.SkillRegistry(),
         artifact_store=store,
         image_client=image_client,

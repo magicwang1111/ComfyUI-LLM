@@ -589,6 +589,8 @@ def format_cost_estimate(estimate, *, agent=False):
             f"LLM {details} · {request_count} 次请求"
             "（不含生图）"
         )
+    if estimate.get("provider") == "bailian":
+        return f"百炼费用待核对 · {details}"
     return f"本次费用（预估）：${cost:.6f}\n{details}"
 
 

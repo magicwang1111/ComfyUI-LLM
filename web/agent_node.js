@@ -66,7 +66,7 @@ function removeLegacyOutputs(node) {
 app.registerExtension({
     name: "ComfyUI-LLM.AgentSDK",
     async beforeRegisterNodeDef(nodeType, nodeData) {
-        if (nodeData.name !== "ComfyUI-LLM Agent SDK") {
+        if (![AGENT_NODE_NAME, "ComfyUI-LLM Qwen Agent"].includes(nodeData.name)) {
             return;
         }
 
@@ -75,6 +75,7 @@ app.registerExtension({
             const result = originalOnNodeCreated?.apply(this, arguments);
             removeLegacyOutputs(this);
             scheduleSkillOptionsRefresh(this);
+            if (nodeData.name === "ComfyUI-LLM Qwen Agent") return result;
             const outputDir = this.widgets?.find((widget) => widget.name === "output_dir");
             if (outputDir) {
                 outputDir.computeSize = () => [0, -4];

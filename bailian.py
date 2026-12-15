@@ -204,7 +204,7 @@ def _uses_temp_url(payload):
         if isinstance(content, list):
             for item in content:
                 url = (item.get("video_url") or item.get("image_url") or {}).get("url", "")
-                if url.startswith("oss://"):
+                if url.startswith("oss://") or (item.get("input_audio") or {}).get("data", "").startswith("oss://"):
                     return True
     return False
 
@@ -243,7 +243,8 @@ class BailianClient:
                     "key": key,
                     "success_action_status": "200",
                 },
-                files={"file": ("input.mp4", handle, "video/mp4")},
+                files={"file": ("input.wav", handle, "audio/wav") if Path(path).suffix == ".wav"
+                       else ("input.mp4", handle, "video/mp4")},
             )
         if upload.status_code != 200:
             raise BailianAPIError(upload.status_code, f"temporary upload failed: {upload.text[:500]}")

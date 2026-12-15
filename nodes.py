@@ -60,8 +60,10 @@ from .bailian import (
     BailianAPIError,
     extract_bailian_text,
     generate_bailian,
+    resolve_bailian_config,
     transcribe_video,
 )
+from .qwen_media import QWEN_MODELS, stage_media
 from .video_nodes import LLMVideoOutput
 from .skill_prompt_nodes import SkillPromptNode, VideoInfoNode
 from .segment_nodes import ConcatVideoFilesNode, SplitSegmentsNode
@@ -388,6 +390,9 @@ def _workflow_result(task):
 
 
 class AgentSDKNode(_AgentNodeBase):
+    MODELS = AGENT_MODELS
+    QWEN = False
+
     if io is not None:
         @classmethod
         def define_schema(cls):
@@ -407,8 +412,8 @@ class AgentSDKNode(_AgentNodeBase):
                     io.String.Input("prompt", multiline=True, default=""),
                     io.Combo.Input(
                         "agent_model",
-                        options=AGENT_MODELS,
-                        default=AGENT_MODELS[0],
+                        options=cls.MODELS,
+                        default=cls.MODELS[0],
                     ),
                     io.Combo.Input(
                         "skill_override",
@@ -482,7 +487,7 @@ class AgentSDKNode(_AgentNodeBase):
             return {
                 "required": {
                     "prompt": ("STRING", {"multiline": True, "default": ""}),
-                    "agent_model": (AGENT_MODELS, {"default": AGENT_MODELS[0]}),
+                    "agent_model": (cls.MODELS, {"default": cls.MODELS[0]}),
                     "skill_override": (skill_options, {"default": SKILL_LABELS["auto"]}),
                     "image_model": (AGENT_IMAGE_MODELS, {"default": "gpt-image-2"}),
                     "thinking_level": (
@@ -535,6 +540,10 @@ class AgentSDKNode(_AgentNodeBase):
         input_path="",
         unique_id=None,
         independent=False,
+        video=None,
+        original_mp4="",
+        audio=None,
+        video_fps=0,
     ):
         if not isinstance(prompt, str) or not prompt.strip():
             raise ValueError("prompt is required.")
@@ -544,7 +553,9 @@ class AgentSDKNode(_AgentNodeBase):
             if saved is not None:
                 return _workflow_result(saved)
         config = load_config()
-        runtime_config = resolve_runtime_config()
+        if self.QWEN and agent_model not in self.MODELS:
+            raise ValueError("Unsupported Qwen Agent model.")
+        runtime_config = resolve_bailian_config() if self.QWEN else resolve_runtime_config()
         root = resolve_output_dir(output_dir, config)
         artifacts = LocalArtifactStore(root, flat_outputs=True)
         _send_agent_progress(unique_id, {"event": "reset", "message": "任务开始"})
@@ -616,6 +627,11 @@ class AgentSDKNode(_AgentNodeBase):
             "flat_outputs": True,
             "script_python": sys.executable,
         }
+        if self.QWEN:
+            job["agent_provider"] = "bailian"
+            job["media"] = await asyncio.to_thread(
+                stage_media, artifacts.inputs_dir, video, original_mp4, audio, video_fps
+            )
         if workflow is not None:
             job['publish_to_oss'] = bool(publish_to_oss)
             return _workflow_result(workflow.submit(job))
@@ -695,6 +711,39 @@ class AgentSDKNode(_AgentNodeBase):
         )
 
 
+class QwenAgentNode(AgentSDKNode):
+    MODELS = QWEN_MODELS
+    QWEN = True
+
+    if io is not None:
+        @classmethod
+        def define_schema(cls):
+            schema = super().define_schema()
+            schema.node_id = schema.display_name = f"{NODE_PREFIX} Qwen Agent"
+            for item in schema.inputs:
+                if item.id == "reference_images":
+                    item.template.min = 0
+                if item.id == "publish_to_oss":
+                    item.default = False
+            schema.inputs.extend([
+                io.Video.Input("video", optional=True),
+                io.String.Input("original_mp4", optional=True, force_input=True),
+                io.Audio.Input("audio", optional=True),
+                io.Float.Input("video_fps", default=0, min=0, max=15, step=0.5,
+                               tooltip="0 使用百炼默认采样率。视频和音频由百炼 Omni 分析。"),
+            ])
+            return schema
+    else:
+        @classmethod
+        def INPUT_TYPES(cls):
+            inputs = super().INPUT_TYPES()
+            inputs["required"]["publish_to_oss"] = ("BOOLEAN", {"default": False})
+            inputs["required"]["video_fps"] = ("FLOAT", {"default": 0, "min": 0, "max": 15, "step": 0.5})
+            inputs["optional"].update(video=("VIDEO",), original_mp4=("STRING", {"forceInput": True}),
+                                      audio=("AUDIO",))
+            return inputs
+
+
 class AgentTaskNode(AgentSDKNode):
     """Save inputs and enqueue an Agent without waiting for its final result."""
 
@@ -741,6 +790,7 @@ NODE_CLASS_MAPPINGS = {
     f"{NODE_PREFIX} Qwen Bailian": BailianQwenNode,
     f"{NODE_PREFIX} Bailian ASR": BailianASRNode,
     f"{NODE_PREFIX} Agent SDK": AgentSDKNode,
+    f"{NODE_PREFIX} Qwen Agent": QwenAgentNode,
     f"{NODE_PREFIX} Agent Task": AgentTaskNode,
     f"{NODE_PREFIX} Video Output": LLMVideoOutput,
     f"{NODE_PREFIX} Skill Prompt": SkillPromptNode,
