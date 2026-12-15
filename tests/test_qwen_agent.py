@@ -26,6 +26,38 @@ class QwenAgentTests(unittest.IsolatedAsyncioTestCase):
         self.addAsyncCleanup(self.runtime.close)
         self.skill = self.runtime.registry.get("video-to-prompt")
 
+    async def test_segment_retry_reuses_analysis_without_tools(self):
+        self.runtime.media_result = "report"
+        prompt = "【第1段提示词】\n【第2段提示词】\n【剪辑说明】"
+        history = [{"role": "user", "content": "report"}]
+        partial = SimpleNamespace(final_output="【第1段提示词】\n镜头2，",
+                                  to_input_list=lambda: list(history))
+        complete = SimpleNamespace(final_output="【第1段提示词】\n甲\n【第2段提示词】\n乙\n【剪辑说明】\n接")
+        decision = SimpleNamespace(skill_name=self.skill.name, mode="auto")
+        with patch.object(import_module("agent_runtime").Runner, "run",
+                          AsyncMock(side_effect=[partial, complete])) as run:
+            self.assertEqual(await self.runtime.execute(prompt, decision, []), complete.final_output)
+            first, retry = run.await_args_list
+            self.assertEqual(first.args[0].model_settings.max_tokens, 32768)
+            self.assertTrue(first.args[0].tools)
+            self.assertEqual(retry.args[0].tools, [])
+            self.assertEqual(retry.args[1][:-1], history)
+            self.assertEqual(retry.kwargs["max_turns"], 1)
+
+    async def test_segment_retry_is_bounded_and_single_segment_unchanged(self):
+        self.runtime.media = {}
+        decision = SimpleNamespace(skill_name="fashion-drama-video-prompts", mode="auto")
+        partial = SimpleNamespace(final_output="【第1段提示词】\n甲\n【第2段提示词】\n乙",
+                                  to_input_list=list)
+        with patch.object(import_module("agent_runtime").Runner, "run",
+                          AsyncMock(return_value=partial)) as run:
+            await self.runtime.execute("单段", decision, [])
+            self.assertEqual(run.await_args.args[0].model_settings.max_tokens, 8192)
+            run.reset_mock()
+            with self.assertRaisesRegex(ValueError, "缺少剪辑说明"):
+                await self.runtime.execute("【第1段提示词】\n【第2段提示词】\n【剪辑说明】", decision, [])
+            self.assertEqual(run.await_count, 2)
+
     def test_schema(self):
         schema = nodes.QwenAgentNode.INPUT_TYPES()
         self.assertEqual(schema["required"]["agent_model"][1]["default"], "qwen4-max")

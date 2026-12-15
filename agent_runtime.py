@@ -809,6 +809,9 @@ class AgentRuntime:
             tools.append(function_tool(view_image))
         return tools
 
+    async def _run_skill(self, skill, prompt, agent, items, **options):
+        return await Runner.run(agent, items, **options)
+
     async def execute(self, prompt, decision, image_paths):
         skill = self.registry.get(decision.skill_name)
         text_only = wants_text_only(prompt) or skill.name in TEXT_DELIVERY_SKILLS
@@ -858,7 +861,7 @@ When video artifacts are required, use the skill scripts to generate and downloa
 {review_instruction}
 For a retry, preserve the original output_name stem and append `_重做` or `_final` so the old candidate is replaced, including when the filename starts with a date or timestamp.
 Use run_skill_script only for scripts explicitly shipped under this skill's scripts directory.
-Finish with a concise Chinese summary. Do not expose credentials or signed URL query parameters.
+{"Return the complete requested text in the exact requested format." if skill.name in TEXT_DELIVERY_SKILLS else "Finish with a concise Chinese summary."} Do not expose credentials or signed URL query parameters.
 </runtime_contract>
 """
         rules_file = select_rules_file(prompt) if skill.name == "tiktok-fashion-video" else None
@@ -903,9 +906,8 @@ Finish with a concise Chinese summary. Do not expose credentials or signed URL q
             f"本地输出目录：{self.artifact_store.outputs_dir}\n"
             f"可用输入文件：{json.dumps([str(path) for path in image_paths], ensure_ascii=False)}"
         )
-        result = await Runner.run(
-            agent,
-            self._input_items(task, image_paths),
+        result = await self._run_skill(
+            skill, prompt, agent, self._input_items(task, image_paths),
             max_turns=self.max_turns,
             hooks=self.hooks,
             run_config=RunConfig(

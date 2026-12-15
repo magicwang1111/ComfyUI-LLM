@@ -5,7 +5,8 @@ from agents import ModelSettings, function_tool
 from openai import AsyncOpenAI
 
 from . import image_tools, llm
-from .agent_runtime import AgentRuntime
+from .agent_runtime import AgentRuntime, TEXT_DELIVERY_SKILLS
+from .segment_nodes import split_segments
 from .qwen_media import OMNI, QWEN_MODELS, analyze_media
 
 
@@ -56,6 +57,38 @@ class QwenRuntime(AgentRuntime):
         return ModelSettings(
             max_tokens=max_tokens, reasoning={"effort": effort}, store=False,
         )
+
+    async def _run_skill(self, skill, prompt, agent, items, **options):
+        headers = ("【第1段提示词】", "【第2段提示词】")
+        lines = {line.strip() for line in prompt.splitlines()}
+        segmented = skill.name in TEXT_DELIVERY_SKILLS and lines.issuperset(headers)
+        if not segmented:
+            return await super()._run_skill(skill, prompt, agent, items, **options)
+
+        # Bailian counts reasoning against the same output limit as the script.
+        agent.model_settings.max_tokens = 32768
+        result = await super()._run_skill(skill, prompt, agent, items, **options)
+        if self.media and not self.media_result:
+            return result  # execute() reports missing analysis before delivery.
+        for attempt in range(2):
+            try:
+                _, note = split_segments(result.final_output, 2)
+                if "【剪辑说明】" in lines and not note:
+                    raise ValueError("缺少剪辑说明。")
+                return result
+            except ValueError as exc:
+                if attempt:
+                    raise ValueError(f"千问重写后仍未交付完整双段提示词：{exc}") from exc
+                self._record("status", "双段提示词不完整，复用已有分析重写一次。")
+                history = result.to_input_list()
+                history.append({"role": "user", "content": (
+                    f"上次交付不完整（{exc}）。复用已有素材分析，无需再次调用工具。"
+                    "从第一段开始重新输出完整两段和剪辑说明，三个标记各独占一行。"
+                    "精简描述，保留每段的完整时间轴和对白，不要输出总结。"
+                )})
+                result = await super()._run_skill(
+                    skill, prompt, agent.clone(tools=[]), history, **dict(options, max_turns=1)
+                )
 
     def _add_response_usage(self, response):
         usage = getattr(response, "usage", None)
