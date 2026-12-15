@@ -95,6 +95,9 @@ class QwenRuntime(AgentRuntime):
                     details = usage.get("prompt_tokens_details") or {}
                     self._count(OMNI, usage.get("prompt_tokens"), usage.get("completion_tokens"),
                                 details.get("cached_tokens"))
+                    for key in ("audio_tokens", "video_tokens", "text_tokens"):
+                        if key in details:
+                            self.by_model[OMNI][key] = details[key]
                     self.media_result = text
                     self._record("tool_end", "Omni 素材分析完成", tool="analyze_video")
                 return self.media_result
