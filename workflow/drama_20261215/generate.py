@@ -76,23 +76,27 @@ class Graph:
                     extra={"ds": {"scale": 0.42, "offset": [95, 155]}})
 
 
-def assets(g, images):
-    group = g.node("ComfyUI-Seedance Create Asset Group", "人物资产组 · 仅限已授权的虚拟人物",
-                   (1980, 1040), (395, 220), ["drama_cast", "Drama character references", "", "AIGC"],
+def assets(g, images, voices):
+    group = g.node("ComfyUI-Seedance Create Asset Group", "共享资产组 · ailookora",
+                   (1440, 1910), (405, 255),
+                   ["virtual_person_group", "AIGC virtual person references", "ailookora", "AIGC"],
                    outputs=[port(k) for k in ("group_id", "project_name", "group_type", "name")])
     refs = []
-    for i in range(2, 6):
-        n = g.node("ComfyUI-Seedance Upload Asset", f"图{i+1} · {ROLES[i]} → 人物资产",
-                   (2430 + (i%2)*430, 995 + ((i-2)//2)*370), (390, 295),
-                   ["group-", "Image", "", "", f"cast_{i+1}", True],
+    for i, source in enumerate(images + voices):
+        kind = "Image" if i < 6 else "Audio"
+        label = f"图{i+1} · {ROLES[i]}" if i < 6 else ("音频1 · 男主" if i == 6 else "音频2 · 女主")
+        n = g.node("ComfyUI-Seedance Upload Asset", f"资产 {i+1:02}  ·  {label}",
+                   (1950 + (i%4)*455, 1830 + (i//4)*395), (420, 305),
+                   ["group-", kind, "", "ailookora", "virtual_person_group", True],
                    [port("image", "IMAGE"), port("video", "VIDEO"), port("audio", "AUDIO"),
-                    field("group_id"), field("project_name")],
+                    field("group_id"), field("project_name"), field("name")],
                    [port(k) for k in ("asset_uri", "group_id", "asset_id", "asset_type", "status", "asset_url")])
-        g.link(images[i], n, "image")
+        g.link(source, n, kind.lower())
         g.link(group, n, "group_id")
         g.link(group, n, "project_name", 1)
+        g.link(group, n, "name", 3)
         refs.append(n)
-    g.group("05   Seedance  ·  人物资产供各段共用", [1950, 910, 1340, 800], "#775c8c")
+    g.group("05   Seedance  ·  六图两音注册后供各段共用", [1400, 1750, 2390, 850], "#775c8c")
     return refs
 
 
@@ -159,7 +163,7 @@ def build(remix, seed, count):
         g.link(agent, split, "text", 1)
         g.preview("衔接检查  ·  不传给生成模型", (2480, 550), split, 2, 220)
     g.group("提示词  ·  脚本与补充要求", [1945, -75, 1000, 910], "#42765d")
-    refs = assets(g, images) if seed else []
+    refs = assets(g, images, voices) if seed else []
     downloads = []
     for i in range(count):
         y = i*855
@@ -168,10 +172,10 @@ def build(remix, seed, count):
                            binding, i if count == 2 else 1)
         g.preview("最终提示词  ·  "+label, (3370, y+235), script, height=485)
         sockets = [field("prompt")]
-        for kind, length in (("image", 2 if seed else 6), ("video", 0), ("audio", 2)):
+        for kind, length in (("image", 0 if seed else 6), ("video", 0), ("audio", 0 if seed else 2)):
             sockets.extend(port(f"{kind}_{j:02}", kind.upper()) for j in range(1, length+2))
         if seed:
-            sockets.extend(port(f"asset_{j:02}") for j in range(1, 6))
+            sockets.extend(port(f"asset_{j:02}") for j in range(1, 10))
             values = ["doubao-seedance-2-5-260628", "reference", "", "720p", str(seconds), "9:16", "开启", False]
             outputs = ["url", "video_id", "file_path"]
         else:
@@ -180,7 +184,8 @@ def build(remix, seed, count):
         render = g.node(SEED if seed else HAPPY, f"{engine}  ·  {label}", (3880, y), (455, 730),
                         values, sockets, [port(k) for k in outputs])
         g.link(script, render, "prompt")
-        for kind, sources in (("image", images[:2] if seed else images), ("audio", voices), ("asset", refs)):
+        sources_by_kind = {"asset": refs} if seed else {"image": images, "audio": voices}
+        for kind, sources in sources_by_kind.items():
             for j, src in enumerate(sources, 1):
                 g.link(src, render, f"{kind}_{j:02}")
         preview = g.node(("ComfyUI-Seedance" if seed else "Wan 3.0 API")+" Preview Video",

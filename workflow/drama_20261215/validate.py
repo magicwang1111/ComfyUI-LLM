@@ -84,8 +84,29 @@ async def main():
         assert sum(int(n["duration"]) for n in engines) == int(path.stem.split("_")[-1][:-1])
         for entry in engines:
             assert not any(k.startswith("video_") for k in entry)
-            assert len([k for k in entry if k.startswith("audio_")]) == len(matching("LoadAudio"))
-            assert len([k for k in entry if k.startswith(("image_", "asset_"))]) == 6
+            if matching(SEED):
+                group, = matching("ComfyUI-Seedance Create Asset Group")
+                assert (group["project_name"], group["group_type"], group["name"]) == (
+                    "ailookora", "AIGC", "virtual_person_group")
+                assert not any(k.startswith(("image_", "audio_")) for k in entry)
+                assert len(matching("ComfyUI-Seedance Upload Asset")) == 8
+                for idx in range(1, 9):
+                    ref = entry[f"asset_{idx:02}"]
+                    assert ref == engines[0][f"asset_{idx:02}"] and ref[1] == 0
+                    upload = prompt[ref[0]]["inputs"]
+                    assert upload["asset_type"] == ("Image" if idx <= 6 else "Audio")
+                    assert upload["wait_for_active"] is True
+                    for key, slot in (("group_id", 0), ("project_name", 1), ("name", 3)):
+                        assert upload[key][1] == slot and prompt[upload[key][0]]["inputs"] == group
+                    if idx <= 6:
+                        assert upload["image"] == agent[f"reference_images.image{idx-1}"]
+                    else:
+                        trim = prompt[upload["audio"][0]]["inputs"]
+                        source = prompt[trim["audio"][0]]["inputs"]
+                        assert source["audio"] == ("原主播.mp3" if idx == 7 else "小韩.m4a")
+            else:
+                assert len([k for k in entry if k.startswith("audio_")]) == 2
+                assert len([k for k in entry if k.startswith("image_")]) == 6
         ok, error, outputs, errors = await execution.validate_prompt(data["id"], prompt, None)
         assert ok and not errors, (path.name, error, str(errors)[:800])
         print(path.name, len(outputs), "validated outputs")

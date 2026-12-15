@@ -1,8 +1,8 @@
 {
   "id": "15813aa5-139c-5192-a0eb-d4778b05302e",
   "revision": 0,
-  "last_node_id": 29,
-  "last_link_id": 42,
+  "last_node_id": 33,
+  "last_link_id": 62,
   "nodes": [
     {
       "id": 1,
@@ -30,7 +30,7 @@
           "type": "IMAGE",
           "links": [
             8,
-            34
+            18
           ]
         },
         {
@@ -69,7 +69,7 @@
           "type": "IMAGE",
           "links": [
             9,
-            35
+            22
           ]
         },
         {
@@ -108,7 +108,7 @@
           "type": "IMAGE",
           "links": [
             10,
-            18
+            26
           ]
         },
         {
@@ -147,7 +147,7 @@
           "type": "IMAGE",
           "links": [
             11,
-            21
+            30
           ]
         },
         {
@@ -186,7 +186,7 @@
           "type": "IMAGE",
           "links": [
             12,
-            24
+            34
           ]
         },
         {
@@ -225,7 +225,7 @@
           "type": "IMAGE",
           "links": [
             13,
-            27
+            38
           ]
         },
         {
@@ -303,7 +303,7 @@
           "name": "AUDIO",
           "type": "AUDIO",
           "links": [
-            36
+            42
           ]
         }
       ],
@@ -376,7 +376,7 @@
           "name": "AUDIO",
           "type": "AUDIO",
           "links": [
-            37
+            46
           ]
         }
       ],
@@ -691,7 +691,7 @@
           "type": "STRING",
           "links": [
             15,
-            30
+            50
           ]
         },
         {
@@ -847,7 +847,7 @@
           "name": "STRING",
           "type": "STRING",
           "links": [
-            31
+            51
           ]
         }
       ],
@@ -858,22 +858,22 @@
     {
       "id": 21,
       "type": "ComfyUI-Seedance Create Asset Group",
-      "title": "人物资产组 · 仅限已授权的虚拟人物",
+      "title": "共享资产组 · ailookora",
       "pos": [
-        1980,
-        1040
+        1440,
+        1910
       ],
       "size": [
-        395,
-        220
+        405,
+        255
       ],
       "flags": {},
       "order": 20,
       "mode": 0,
       "widgets_values": [
-        "drama_cast",
-        "Drama character references",
-        "",
+        "virtual_person_group",
+        "AIGC virtual person references",
+        "ailookora",
         "AIGC"
       ],
       "inputs": [],
@@ -883,9 +883,13 @@
           "type": "STRING",
           "links": [
             19,
-            22,
-            25,
-            28
+            23,
+            27,
+            31,
+            35,
+            39,
+            43,
+            47
           ]
         },
         {
@@ -893,9 +897,13 @@
           "type": "STRING",
           "links": [
             20,
-            23,
-            26,
-            29
+            24,
+            28,
+            32,
+            36,
+            40,
+            44,
+            48
           ]
         },
         {
@@ -906,7 +914,16 @@
         {
           "name": "name",
           "type": "STRING",
-          "links": []
+          "links": [
+            21,
+            25,
+            29,
+            33,
+            37,
+            41,
+            45,
+            49
+          ]
         }
       ],
       "properties": {
@@ -916,14 +933,14 @@
     {
       "id": 22,
       "type": "ComfyUI-Seedance Upload Asset",
-      "title": "图3 · 男主面部 → 人物资产",
+      "title": "资产 01  ·  图1 · 男主穿搭",
       "pos": [
-        2430,
-        995
+        1950,
+        1830
       ],
       "size": [
-        390,
-        295
+        420,
+        305
       ],
       "flags": {},
       "order": 21,
@@ -932,8 +949,8 @@
         "group-",
         "Image",
         "",
-        "",
-        "cast_3",
+        "ailookora",
+        "virtual_person_group",
         true
       ],
       "inputs": [
@@ -967,6 +984,14 @@
             "name": "project_name"
           },
           "link": 20
+        },
+        {
+          "name": "name",
+          "type": "STRING",
+          "widget": {
+            "name": "name"
+          },
+          "link": 21
         }
       ],
       "outputs": [
@@ -974,7 +999,7 @@
           "name": "asset_uri",
           "type": "STRING",
           "links": [
-            38
+            54
           ]
         },
         {
@@ -1010,14 +1035,14 @@
     {
       "id": 23,
       "type": "ComfyUI-Seedance Upload Asset",
-      "title": "图4 · 男主身形 → 人物资产",
+      "title": "资产 02  ·  图2 · 女主穿搭",
       "pos": [
-        2860,
-        995
+        2405,
+        1830
       ],
       "size": [
-        390,
-        295
+        420,
+        305
       ],
       "flags": {},
       "order": 22,
@@ -1026,15 +1051,15 @@
         "group-",
         "Image",
         "",
-        "",
-        "cast_4",
+        "ailookora",
+        "virtual_person_group",
         true
       ],
       "inputs": [
         {
           "name": "image",
           "type": "IMAGE",
-          "link": 21
+          "link": 22
         },
         {
           "name": "video",
@@ -1052,7 +1077,7 @@
           "widget": {
             "name": "group_id"
           },
-          "link": 22
+          "link": 23
         },
         {
           "name": "project_name",
@@ -1060,7 +1085,15 @@
           "widget": {
             "name": "project_name"
           },
-          "link": 23
+          "link": 24
+        },
+        {
+          "name": "name",
+          "type": "STRING",
+          "widget": {
+            "name": "name"
+          },
+          "link": 25
         }
       ],
       "outputs": [
@@ -1068,7 +1101,7 @@
           "name": "asset_uri",
           "type": "STRING",
           "links": [
-            39
+            55
           ]
         },
         {
@@ -1104,14 +1137,14 @@
     {
       "id": 24,
       "type": "ComfyUI-Seedance Upload Asset",
-      "title": "图5 · 女主面部 → 人物资产",
+      "title": "资产 03  ·  图3 · 男主面部",
       "pos": [
-        2430,
-        1365
+        2860,
+        1830
       ],
       "size": [
-        390,
-        295
+        420,
+        305
       ],
       "flags": {},
       "order": 23,
@@ -1120,15 +1153,15 @@
         "group-",
         "Image",
         "",
-        "",
-        "cast_5",
+        "ailookora",
+        "virtual_person_group",
         true
       ],
       "inputs": [
         {
           "name": "image",
           "type": "IMAGE",
-          "link": 24
+          "link": 26
         },
         {
           "name": "video",
@@ -1146,7 +1179,7 @@
           "widget": {
             "name": "group_id"
           },
-          "link": 25
+          "link": 27
         },
         {
           "name": "project_name",
@@ -1154,7 +1187,15 @@
           "widget": {
             "name": "project_name"
           },
-          "link": 26
+          "link": 28
+        },
+        {
+          "name": "name",
+          "type": "STRING",
+          "widget": {
+            "name": "name"
+          },
+          "link": 29
         }
       ],
       "outputs": [
@@ -1162,7 +1203,7 @@
           "name": "asset_uri",
           "type": "STRING",
           "links": [
-            40
+            56
           ]
         },
         {
@@ -1198,14 +1239,14 @@
     {
       "id": 25,
       "type": "ComfyUI-Seedance Upload Asset",
-      "title": "图6 · 女主身形 → 人物资产",
+      "title": "资产 04  ·  图4 · 男主身形",
       "pos": [
-        2860,
-        1365
+        3315,
+        1830
       ],
       "size": [
-        390,
-        295
+        420,
+        305
       ],
       "flags": {},
       "order": 24,
@@ -1214,15 +1255,15 @@
         "group-",
         "Image",
         "",
-        "",
-        "cast_6",
+        "ailookora",
+        "virtual_person_group",
         true
       ],
       "inputs": [
         {
           "name": "image",
           "type": "IMAGE",
-          "link": 27
+          "link": 30
         },
         {
           "name": "video",
@@ -1240,7 +1281,7 @@
           "widget": {
             "name": "group_id"
           },
-          "link": 28
+          "link": 31
         },
         {
           "name": "project_name",
@@ -1248,7 +1289,15 @@
           "widget": {
             "name": "project_name"
           },
-          "link": 29
+          "link": 32
+        },
+        {
+          "name": "name",
+          "type": "STRING",
+          "widget": {
+            "name": "name"
+          },
+          "link": 33
         }
       ],
       "outputs": [
@@ -1256,7 +1305,7 @@
           "name": "asset_uri",
           "type": "STRING",
           "links": [
-            41
+            57
           ]
         },
         {
@@ -1291,6 +1340,414 @@
     },
     {
       "id": 26,
+      "type": "ComfyUI-Seedance Upload Asset",
+      "title": "资产 05  ·  图5 · 女主面部",
+      "pos": [
+        1950,
+        2225
+      ],
+      "size": [
+        420,
+        305
+      ],
+      "flags": {},
+      "order": 25,
+      "mode": 0,
+      "widgets_values": [
+        "group-",
+        "Image",
+        "",
+        "ailookora",
+        "virtual_person_group",
+        true
+      ],
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 34
+        },
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "link": null
+        },
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "link": null
+        },
+        {
+          "name": "group_id",
+          "type": "STRING",
+          "widget": {
+            "name": "group_id"
+          },
+          "link": 35
+        },
+        {
+          "name": "project_name",
+          "type": "STRING",
+          "widget": {
+            "name": "project_name"
+          },
+          "link": 36
+        },
+        {
+          "name": "name",
+          "type": "STRING",
+          "widget": {
+            "name": "name"
+          },
+          "link": 37
+        }
+      ],
+      "outputs": [
+        {
+          "name": "asset_uri",
+          "type": "STRING",
+          "links": [
+            58
+          ]
+        },
+        {
+          "name": "group_id",
+          "type": "STRING",
+          "links": []
+        },
+        {
+          "name": "asset_id",
+          "type": "STRING",
+          "links": []
+        },
+        {
+          "name": "asset_type",
+          "type": "STRING",
+          "links": []
+        },
+        {
+          "name": "status",
+          "type": "STRING",
+          "links": []
+        },
+        {
+          "name": "asset_url",
+          "type": "STRING",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ComfyUI-Seedance Upload Asset"
+      }
+    },
+    {
+      "id": 27,
+      "type": "ComfyUI-Seedance Upload Asset",
+      "title": "资产 06  ·  图6 · 女主身形",
+      "pos": [
+        2405,
+        2225
+      ],
+      "size": [
+        420,
+        305
+      ],
+      "flags": {},
+      "order": 26,
+      "mode": 0,
+      "widgets_values": [
+        "group-",
+        "Image",
+        "",
+        "ailookora",
+        "virtual_person_group",
+        true
+      ],
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 38
+        },
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "link": null
+        },
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "link": null
+        },
+        {
+          "name": "group_id",
+          "type": "STRING",
+          "widget": {
+            "name": "group_id"
+          },
+          "link": 39
+        },
+        {
+          "name": "project_name",
+          "type": "STRING",
+          "widget": {
+            "name": "project_name"
+          },
+          "link": 40
+        },
+        {
+          "name": "name",
+          "type": "STRING",
+          "widget": {
+            "name": "name"
+          },
+          "link": 41
+        }
+      ],
+      "outputs": [
+        {
+          "name": "asset_uri",
+          "type": "STRING",
+          "links": [
+            59
+          ]
+        },
+        {
+          "name": "group_id",
+          "type": "STRING",
+          "links": []
+        },
+        {
+          "name": "asset_id",
+          "type": "STRING",
+          "links": []
+        },
+        {
+          "name": "asset_type",
+          "type": "STRING",
+          "links": []
+        },
+        {
+          "name": "status",
+          "type": "STRING",
+          "links": []
+        },
+        {
+          "name": "asset_url",
+          "type": "STRING",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ComfyUI-Seedance Upload Asset"
+      }
+    },
+    {
+      "id": 28,
+      "type": "ComfyUI-Seedance Upload Asset",
+      "title": "资产 07  ·  音频1 · 男主",
+      "pos": [
+        2860,
+        2225
+      ],
+      "size": [
+        420,
+        305
+      ],
+      "flags": {},
+      "order": 27,
+      "mode": 0,
+      "widgets_values": [
+        "group-",
+        "Audio",
+        "",
+        "ailookora",
+        "virtual_person_group",
+        true
+      ],
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "link": null
+        },
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "link": 42
+        },
+        {
+          "name": "group_id",
+          "type": "STRING",
+          "widget": {
+            "name": "group_id"
+          },
+          "link": 43
+        },
+        {
+          "name": "project_name",
+          "type": "STRING",
+          "widget": {
+            "name": "project_name"
+          },
+          "link": 44
+        },
+        {
+          "name": "name",
+          "type": "STRING",
+          "widget": {
+            "name": "name"
+          },
+          "link": 45
+        }
+      ],
+      "outputs": [
+        {
+          "name": "asset_uri",
+          "type": "STRING",
+          "links": [
+            60
+          ]
+        },
+        {
+          "name": "group_id",
+          "type": "STRING",
+          "links": []
+        },
+        {
+          "name": "asset_id",
+          "type": "STRING",
+          "links": []
+        },
+        {
+          "name": "asset_type",
+          "type": "STRING",
+          "links": []
+        },
+        {
+          "name": "status",
+          "type": "STRING",
+          "links": []
+        },
+        {
+          "name": "asset_url",
+          "type": "STRING",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ComfyUI-Seedance Upload Asset"
+      }
+    },
+    {
+      "id": 29,
+      "type": "ComfyUI-Seedance Upload Asset",
+      "title": "资产 08  ·  音频2 · 女主",
+      "pos": [
+        3315,
+        2225
+      ],
+      "size": [
+        420,
+        305
+      ],
+      "flags": {},
+      "order": 28,
+      "mode": 0,
+      "widgets_values": [
+        "group-",
+        "Audio",
+        "",
+        "ailookora",
+        "virtual_person_group",
+        true
+      ],
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "link": null
+        },
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "link": 46
+        },
+        {
+          "name": "group_id",
+          "type": "STRING",
+          "widget": {
+            "name": "group_id"
+          },
+          "link": 47
+        },
+        {
+          "name": "project_name",
+          "type": "STRING",
+          "widget": {
+            "name": "project_name"
+          },
+          "link": 48
+        },
+        {
+          "name": "name",
+          "type": "STRING",
+          "widget": {
+            "name": "name"
+          },
+          "link": 49
+        }
+      ],
+      "outputs": [
+        {
+          "name": "asset_uri",
+          "type": "STRING",
+          "links": [
+            61
+          ]
+        },
+        {
+          "name": "group_id",
+          "type": "STRING",
+          "links": []
+        },
+        {
+          "name": "asset_id",
+          "type": "STRING",
+          "links": []
+        },
+        {
+          "name": "asset_type",
+          "type": "STRING",
+          "links": []
+        },
+        {
+          "name": "status",
+          "type": "STRING",
+          "links": []
+        },
+        {
+          "name": "asset_url",
+          "type": "STRING",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ComfyUI-Seedance Upload Asset"
+      }
+    },
+    {
+      "id": 30,
       "type": "StringConcatenate",
       "title": "加入补充需求  ·  30 秒成片",
       "pos": [
@@ -1302,7 +1759,7 @@
         150
       ],
       "flags": {},
-      "order": 25,
+      "order": 29,
       "mode": 0,
       "widgets_values": [
         "",
@@ -1316,7 +1773,7 @@
           "widget": {
             "name": "string_a"
           },
-          "link": 30
+          "link": 50
         },
         {
           "name": "string_b",
@@ -1324,7 +1781,7 @@
           "widget": {
             "name": "string_b"
           },
-          "link": 31
+          "link": 51
         }
       ],
       "outputs": [
@@ -1332,8 +1789,8 @@
           "name": "STRING",
           "type": "STRING",
           "links": [
-            32,
-            33
+            52,
+            53
           ]
         }
       ],
@@ -1342,7 +1799,7 @@
       }
     },
     {
-      "id": 27,
+      "id": 31,
       "type": "PreviewAny",
       "title": "最终提示词  ·  30 秒成片",
       "pos": [
@@ -1354,14 +1811,14 @@
         485
       ],
       "flags": {},
-      "order": 26,
+      "order": 30,
       "mode": 0,
       "widgets_values": [],
       "inputs": [
         {
           "name": "source",
           "type": "*",
-          "link": 32
+          "link": 52
         }
       ],
       "outputs": [
@@ -1376,7 +1833,7 @@
       }
     },
     {
-      "id": 28,
+      "id": 32,
       "type": "ComfyUI-Seedance 2.5 Omni-to-Video",
       "title": "Seedance2.5  ·  30 秒成片",
       "pos": [
@@ -1388,7 +1845,7 @@
         730
       ],
       "flags": {},
-      "order": 27,
+      "order": 31,
       "mode": 0,
       "widgets_values": [
         "doubao-seedance-2-5-260628",
@@ -1407,20 +1864,10 @@
           "widget": {
             "name": "prompt"
           },
-          "link": 33
+          "link": 53
         },
         {
           "name": "image_01",
-          "type": "IMAGE",
-          "link": 34
-        },
-        {
-          "name": "image_02",
-          "type": "IMAGE",
-          "link": 35
-        },
-        {
-          "name": "image_03",
           "type": "IMAGE",
           "link": null
         },
@@ -1432,40 +1879,50 @@
         {
           "name": "audio_01",
           "type": "AUDIO",
-          "link": 36
-        },
-        {
-          "name": "audio_02",
-          "type": "AUDIO",
-          "link": 37
-        },
-        {
-          "name": "audio_03",
-          "type": "AUDIO",
           "link": null
         },
         {
           "name": "asset_01",
           "type": "STRING",
-          "link": 38
+          "link": 54
         },
         {
           "name": "asset_02",
           "type": "STRING",
-          "link": 39
+          "link": 55
         },
         {
           "name": "asset_03",
           "type": "STRING",
-          "link": 40
+          "link": 56
         },
         {
           "name": "asset_04",
           "type": "STRING",
-          "link": 41
+          "link": 57
         },
         {
           "name": "asset_05",
+          "type": "STRING",
+          "link": 58
+        },
+        {
+          "name": "asset_06",
+          "type": "STRING",
+          "link": 59
+        },
+        {
+          "name": "asset_07",
+          "type": "STRING",
+          "link": 60
+        },
+        {
+          "name": "asset_08",
+          "type": "STRING",
+          "link": 61
+        },
+        {
+          "name": "asset_09",
           "type": "STRING",
           "link": null
         }
@@ -1475,7 +1932,7 @@
           "name": "url",
           "type": "STRING",
           "links": [
-            42
+            62
           ]
         },
         {
@@ -1494,7 +1951,7 @@
       }
     },
     {
-      "id": 29,
+      "id": 33,
       "type": "ComfyUI-Seedance Preview Video",
       "title": "下载并预览  ·  30 秒成片",
       "pos": [
@@ -1506,14 +1963,14 @@
         730
       ],
       "flags": {},
-      "order": 28,
+      "order": 32,
       "mode": 0,
       "widgets_values": [],
       "inputs": [
         {
           "name": "video_url",
           "type": "STRING",
-          "link": 42
+          "link": 62
         }
       ],
       "outputs": [
@@ -1667,7 +2124,7 @@
     ],
     [
       18,
-      3,
+      1,
       0,
       22,
       0,
@@ -1691,14 +2148,22 @@
     ],
     [
       21,
-      4,
+      21,
+      3,
+      22,
+      5,
+      "STRING"
+    ],
+    [
+      22,
+      2,
       0,
       23,
       0,
       "IMAGE"
     ],
     [
-      22,
+      23,
       21,
       0,
       23,
@@ -1706,7 +2171,7 @@
       "STRING"
     ],
     [
-      23,
+      24,
       21,
       1,
       23,
@@ -1714,154 +2179,306 @@
       "STRING"
     ],
     [
-      24,
-      5,
-      0,
-      24,
-      0,
-      "IMAGE"
-    ],
-    [
       25,
       21,
-      0,
-      24,
       3,
+      23,
+      5,
       "STRING"
     ],
     [
       26,
-      21,
-      1,
-      24,
-      4,
-      "STRING"
-    ],
-    [
-      27,
-      6,
+      3,
       0,
-      25,
+      24,
       0,
       "IMAGE"
     ],
     [
-      28,
+      27,
       21,
       0,
-      25,
+      24,
       3,
+      "STRING"
+    ],
+    [
+      28,
+      21,
+      1,
+      24,
+      4,
       "STRING"
     ],
     [
       29,
       21,
-      1,
-      25,
-      4,
+      3,
+      24,
+      5,
       "STRING"
     ],
     [
       30,
-      16,
-      1,
-      26,
+      4,
       0,
-      "STRING"
+      25,
+      0,
+      "IMAGE"
     ],
     [
       31,
-      20,
+      21,
       0,
-      26,
-      1,
+      25,
+      3,
       "STRING"
     ],
     [
       32,
-      26,
-      0,
-      27,
-      0,
+      21,
+      1,
+      25,
+      4,
       "STRING"
     ],
     [
       33,
-      26,
-      0,
-      28,
-      0,
+      21,
+      3,
+      25,
+      5,
       "STRING"
     ],
     [
       34,
-      1,
+      5,
       0,
-      28,
-      1,
+      26,
+      0,
       "IMAGE"
     ],
     [
       35,
-      2,
+      21,
       0,
-      28,
-      2,
-      "IMAGE"
-    ],
-    [
-      36,
-      8,
-      0,
-      28,
-      5,
-      "AUDIO"
-    ],
-    [
-      37,
-      10,
-      0,
-      28,
-      6,
-      "AUDIO"
-    ],
-    [
-      38,
-      22,
-      0,
-      28,
-      8,
+      26,
+      3,
       "STRING"
     ],
     [
-      39,
-      23,
+      36,
+      21,
+      1,
+      26,
+      4,
+      "STRING"
+    ],
+    [
+      37,
+      21,
+      3,
+      26,
+      5,
+      "STRING"
+    ],
+    [
+      38,
+      6,
       0,
-      28,
-      9,
+      27,
+      0,
+      "IMAGE"
+    ],
+    [
+      39,
+      21,
+      0,
+      27,
+      3,
       "STRING"
     ],
     [
       40,
-      24,
-      0,
-      28,
-      10,
+      21,
+      1,
+      27,
+      4,
       "STRING"
     ],
     [
       41,
-      25,
-      0,
-      28,
-      11,
+      21,
+      3,
+      27,
+      5,
       "STRING"
     ],
     [
       42,
+      8,
+      0,
       28,
+      2,
+      "AUDIO"
+    ],
+    [
+      43,
+      21,
+      0,
+      28,
+      3,
+      "STRING"
+    ],
+    [
+      44,
+      21,
+      1,
+      28,
+      4,
+      "STRING"
+    ],
+    [
+      45,
+      21,
+      3,
+      28,
+      5,
+      "STRING"
+    ],
+    [
+      46,
+      10,
       0,
       29,
+      2,
+      "AUDIO"
+    ],
+    [
+      47,
+      21,
+      0,
+      29,
+      3,
+      "STRING"
+    ],
+    [
+      48,
+      21,
+      1,
+      29,
+      4,
+      "STRING"
+    ],
+    [
+      49,
+      21,
+      3,
+      29,
+      5,
+      "STRING"
+    ],
+    [
+      50,
+      16,
+      1,
+      30,
+      0,
+      "STRING"
+    ],
+    [
+      51,
+      20,
+      0,
+      30,
+      1,
+      "STRING"
+    ],
+    [
+      52,
+      30,
+      0,
+      31,
+      0,
+      "STRING"
+    ],
+    [
+      53,
+      30,
+      0,
+      32,
+      0,
+      "STRING"
+    ],
+    [
+      54,
+      22,
+      0,
+      32,
+      4,
+      "STRING"
+    ],
+    [
+      55,
+      23,
+      0,
+      32,
+      5,
+      "STRING"
+    ],
+    [
+      56,
+      24,
+      0,
+      32,
+      6,
+      "STRING"
+    ],
+    [
+      57,
+      25,
+      0,
+      32,
+      7,
+      "STRING"
+    ],
+    [
+      58,
+      26,
+      0,
+      32,
+      8,
+      "STRING"
+    ],
+    [
+      59,
+      27,
+      0,
+      32,
+      9,
+      "STRING"
+    ],
+    [
+      60,
+      28,
+      0,
+      32,
+      10,
+      "STRING"
+    ],
+    [
+      61,
+      29,
+      0,
+      32,
+      11,
+      "STRING"
+    ],
+    [
+      62,
+      32,
+      0,
+      33,
       0,
       "STRING"
     ]
@@ -1929,12 +2546,12 @@
     },
     {
       "id": 6,
-      "title": "05   Seedance  ·  人物资产供各段共用",
+      "title": "05   Seedance  ·  六图两音注册后供各段共用",
       "bounding": [
-        1950,
-        910,
-        1340,
-        800
+        1400,
+        1750,
+        2390,
+        850
       ],
       "color": "#775c8c",
       "flags": {}
