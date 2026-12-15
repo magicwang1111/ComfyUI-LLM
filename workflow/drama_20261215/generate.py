@@ -16,7 +16,7 @@ BIND = ("图1男主穿搭，图2女主穿搭。图3男主面部，图4男主身�
         "音频1仅对应男主，音频2仅对应女主，只参考音色，不照读样音。"
         "两人自然中文对白，跨镜头与跨段音色一致。")
 SPLIT = "ComfyUI-LLM Split Segments"
-JOIN = "ComfyUI-LLM Concat Video Files"
+JOIN = "ComfyUI-LLM Timestamp Concat"
 
 
 def port(name, kind="STRING", widget=False):
@@ -110,11 +110,11 @@ def build(remix, seed, count):
     g.group("01   造型与人物  ·  按编号替换", [-25, -75, 660, 1315], "#32687d")
     voices = []
     for i, label in enumerate(["男主", "女主"]):
-        file, start = (("原主播.mp3", 17.8), ("小韩.m4a", 14.1))[i]
+        file = ("原主播.mp3", "小韩.m4a")[i]
         audio = g.node("LoadAudio", f"音频{i+1}  ·  {label}干声", (i*320, 1380), (285, 200),
                        [file, None, ""], outputs=[port("AUDIO", "AUDIO")])
-        trim = g.node("TrimAudioDuration", f"{label}  ·  选取 6 秒音色参考", (i*320, 1650),
-                      (285, 125), [start, 6.0], [port("audio", "AUDIO")], [port("AUDIO", "AUDIO")])
+        trim = g.node("TrimAudioDuration", f"{label}  ·  前 10 秒音色参考", (i*320, 1650),
+                      (285, 125), [0.0, 10.0], [port("audio", "AUDIO")], [port("AUDIO", "AUDIO")])
         g.link(audio, trim, "audio")
         voices.append(trim)
     g.group("02   角色声音  ·  每段共用同一人声", [-25, 1300, 660, 535], "#8b6342")
@@ -191,7 +191,7 @@ def build(remix, seed, count):
         g.group(engine+"  ·  "+label, [3335, y-75, 1535, 835], "#71527f")
     if count == 2:
         join = g.node(JOIN, f"自动拼接  ·  {total} 秒", (4970, 250), (480, 815),
-                      [f"video/{name}"], [port("video_1"), port("video_2")],
+                      [], [port("video_1"), port("video_2")],
                       [port("video", "VIDEO"), port("file_path")])
         for i, source in enumerate(downloads, 1):
             g.link(source, join, f"video_{i}")

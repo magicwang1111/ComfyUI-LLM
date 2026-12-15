@@ -77,6 +77,8 @@ async def main():
         assert ("video" in agent) == ("一键拍同款" in path.name)
         assert len([k for k in agent if k.startswith("reference_images.")]) == 6
         assert len(matching("TrimAudioDuration")) == len(matching("LoadAudio")) == 2
+        assert all((t["start_index"], t["duration"]) == (0, 10) for t in matching("TrimAudioDuration"))
+        assert all(set(join) == {"video_1", "video_2"} for join in matching(JOIN))
         engines = matching(SEED) or matching(HAPPY)
         assert len(engines) == 1 + len(matching(SPLIT)) == 1 + len(matching(JOIN))
         assert sum(int(n["duration"]) for n in engines) == int(path.stem.split("_")[-1][:-1])

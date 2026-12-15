@@ -275,7 +275,7 @@
     {
       "id": 8,
       "type": "TrimAudioDuration",
-      "title": "男主  ·  选取 6 秒音色参考",
+      "title": "男主  ·  前 10 秒音色参考",
       "pos": [
         0,
         1650
@@ -288,8 +288,8 @@
       "order": 7,
       "mode": 0,
       "widgets_values": [
-        17.8,
-        6.0
+        0.0,
+        10.0
       ],
       "inputs": [
         {
@@ -348,7 +348,7 @@
     {
       "id": 10,
       "type": "TrimAudioDuration",
-      "title": "女主  ·  选取 6 秒音色参考",
+      "title": "女主  ·  前 10 秒音色参考",
       "pos": [
         320,
         1650
@@ -361,8 +361,8 @@
       "order": 9,
       "mode": 0,
       "widgets_values": [
-        14.1,
-        6.0
+        0.0,
+        10.0
       ],
       "inputs": [
         {

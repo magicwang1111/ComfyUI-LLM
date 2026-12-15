@@ -277,7 +277,7 @@
     {
       "id": 8,
       "type": "TrimAudioDuration",
-      "title": "男主  ·  选取 6 秒音色参考",
+      "title": "男主  ·  前 10 秒音色参考",
       "pos": [
         0,
         1650
@@ -290,8 +290,8 @@
       "order": 7,
       "mode": 0,
       "widgets_values": [
-        17.8,
-        6.0
+        0.0,
+        10.0
       ],
       "inputs": [
         {
@@ -351,7 +351,7 @@
     {
       "id": 10,
       "type": "TrimAudioDuration",
-      "title": "女主  ·  选取 6 秒音色参考",
+      "title": "女主  ·  前 10 秒音色参考",
       "pos": [
         320,
         1650
@@ -364,8 +364,8 @@
       "order": 9,
       "mode": 0,
       "widgets_values": [
-        14.1,
-        6.0
+        0.0,
+        10.0
       ],
       "inputs": [
         {
@@ -1864,7 +1864,7 @@
     },
     {
       "id": 36,
-      "type": "ComfyUI-LLM Concat Video Files",
+      "type": "ComfyUI-LLM Timestamp Concat",
       "title": "自动拼接  ·  60 秒",
       "pos": [
         4970,
@@ -1877,9 +1877,7 @@
       "flags": {},
       "order": 35,
       "mode": 0,
-      "widgets_values": [
-        "video/20261215_一键拍同款_Qwen_Seedance2.5_60s"
-      ],
+      "widgets_values": [],
       "inputs": [
         {
           "name": "video_1",
@@ -1905,7 +1903,7 @@
         }
       ],
       "properties": {
-        "Node name for S&R": "ComfyUI-LLM Concat Video Files"
+        "Node name for S&R": "ComfyUI-LLM Timestamp Concat"
       }
     }
   ],
