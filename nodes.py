@@ -66,7 +66,7 @@ from .bailian import (
 from .qwen_media import QWEN_MODELS, stage_media
 from .video_nodes import LLMVideoOutput
 from .skill_prompt_nodes import SkillPromptNode, VideoInfoNode
-from .segment_nodes import ConcatVideoFilesNode, SplitSegmentsNode
+from .segment_nodes import ConcatVideoFilesNode, SplitSegmentsNode, TimestampConcatNode
 
 
 def _api_guidance(exc):
@@ -797,6 +797,7 @@ NODE_CLASS_MAPPINGS = {
     f"{NODE_PREFIX} Video Info": VideoInfoNode,
     f"{NODE_PREFIX} Split Segments": SplitSegmentsNode,
     f"{NODE_PREFIX} Concat Video Files": ConcatVideoFilesNode,
+    f"{NODE_PREFIX} Timestamp Concat": TimestampConcatNode,
 }
 
 NODE_DISPLAY_NAME_MAPPINGS = {name: name for name in NODE_CLASS_MAPPINGS}
@@ -808,3 +809,4 @@ NODE_DISPLAY_NAME_MAPPINGS[f"{NODE_PREFIX} Skill Prompt"] = f"{NODE_PREFIX} 加�
 NODE_DISPLAY_NAME_MAPPINGS[f"{NODE_PREFIX} Video Info"] = f"{NODE_PREFIX} 视频参数"
 NODE_DISPLAY_NAME_MAPPINGS[f"{NODE_PREFIX} Split Segments"] = f"{NODE_PREFIX} 拆分分段提示词"
 NODE_DISPLAY_NAME_MAPPINGS[f"{NODE_PREFIX} Concat Video Files"] = f"{NODE_PREFIX} 拼接分段视频"
+NODE_DISPLAY_NAME_MAPPINGS[f"{NODE_PREFIX} Timestamp Concat"] = f"{NODE_PREFIX} 自动拼接视频（时间戳）"

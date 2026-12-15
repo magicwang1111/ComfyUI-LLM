@@ -86,6 +86,31 @@ class ConcatVideoFilesTests(unittest.TestCase):
                 self.assertAlmostEqual(container.duration / av.time_base, 2.0, delta=0.15)
                 self.assertTrue(container.streams.audio)
 
+    def test_timestamp_node_has_two_inputs_and_never_overwrites(self):
+        cls = segment_nodes.TimestampConcatNode
+        self.assertEqual(list(cls.INPUT_TYPES()["required"]), ["video_1", "video_2"])
+        if segment_nodes.InputImpl is None:
+            self.skipTest("ComfyUI runtime not importable")
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            write_clip(root / "first.mp4", 40)
+            write_clip(root / "second.mp4", 200)
+            folder = root / "account" / "video"
+            fake_paths = types.SimpleNamespace(
+                get_output_directory=lambda: directory,
+                get_save_image_path=lambda prefix, out: (str(folder), Path(prefix).name, 1, "account/video", None),
+            )
+            with patch.object(segment_nodes, "folder_paths", fake_paths), patch.object(segment_nodes, "datetime") as dt:
+                dt.now.return_value.strftime.return_value = "20261215-102442"
+                one, two = [cls().concat("first.mp4", "second.mp4") for _ in range(2)]
+            self.assertEqual(Path(one["result"][1]), folder / "20261215-102442.mp4")
+            self.assertEqual(Path(two["result"][1]), folder / "20261215-102442_001.mp4")
+            for result in (one, two):
+                self.assertEqual(result["ui"]["images"][0]["subfolder"], "account/video")
+                with av.open(result["result"][1]) as container:
+                    self.assertTrue(container.streams.audio)
+                    self.assertAlmostEqual(container.duration / av.time_base, 2, delta=0.15)
+
     def test_missing_file_is_reported(self):
         with self.assertRaisesRegex(ValueError, "找不到视频文件"):
             segment_nodes._resolve_video_path(str(Path(tempfile.gettempdir()) / "missing-segment.mp4"))

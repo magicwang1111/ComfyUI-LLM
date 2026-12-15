@@ -6,6 +6,7 @@
 nodes' `file_path` outputs) in order, keeping each segment's audio.
 """
 import re
+from datetime import datetime
 from pathlib import Path
 
 from .models import NODE_CATEGORY
@@ -96,15 +97,52 @@ class ConcatVideoFilesNode:
     RETURN_NAMES = ("video", "file_path")
 
     def concat(self, video_1, video_2, filename_prefix="video/Drama60s"):
-        paths = [_resolve_video_path(video_1), _resolve_video_path(video_2)]
-        joined = InputImpl.VideoFromList([InputImpl.VideoFromFile(str(path)) for path in paths])
+        joined = _join(video_1, video_2)
         output_dir = folder_paths.get_output_directory()
         folder, filename, counter, subfolder, _ = folder_paths.get_save_image_path(filename_prefix, output_dir)
         file = f"{filename}_{counter:05}_.mp4"
         target = Path(folder) / file
         target.parent.mkdir(parents=True, exist_ok=True)
-        joined.save_to(str(target), format="mp4", codec="auto")
-        return {
-            "ui": {"images": [{"filename": file, "subfolder": subfolder, "type": "output"}], "animated": (True,)},
-            "result": (InputImpl.VideoFromFile(str(target)), str(target)),
-        }
+        return _save(joined, target, subfolder)
+
+
+def _join(first, second):
+    paths = [_resolve_video_path(first), _resolve_video_path(second)]
+    return InputImpl.VideoFromList([InputImpl.VideoFromFile(str(path)) for path in paths])
+
+
+def _save(joined, target, subfolder):
+    joined.save_to(str(target), format="mp4", codec="auto")
+    return {
+        "ui": {"images": [{"filename": target.name, "subfolder": subfolder, "type": "output"}], "animated": (True,)},
+        "result": (InputImpl.VideoFromFile(str(target)), str(target)),
+    }
+
+
+class TimestampConcatNode(ConcatVideoFilesNode):
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {"required": {name: ("STRING", {"forceInput": True}) for name in ("video_1", "video_2")}}
+
+    def concat(self, video_1, video_2):
+        joined = _join(video_1, video_2)
+        stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+        folder, base, _, subfolder, _ = folder_paths.get_save_image_path(
+            f"video/{stamp}", folder_paths.get_output_directory()
+        )
+        directory = Path(folder)
+        directory.mkdir(parents=True, exist_ok=True)
+        # Reserve before encoding because workers can finish in the same second.
+        index = 0
+        while True:
+            target = directory / (f"{base}_{index:03}.mp4" if index else f"{base}.mp4")
+            try:
+                target.touch(exist_ok=False)
+                break
+            except FileExistsError:
+                index += 1
+        try:
+            return _save(joined, target, subfolder)
+        except BaseException:
+            target.unlink(missing_ok=True)
+            raise

@@ -218,6 +218,7 @@ class NodeTests(unittest.TestCase):
                 "ComfyUI-LLM Video Info",
                 "ComfyUI-LLM Split Segments",
                 "ComfyUI-LLM Concat Video Files",
+                "ComfyUI-LLM Timestamp Concat",
             },
         )
         self.assertEqual(
