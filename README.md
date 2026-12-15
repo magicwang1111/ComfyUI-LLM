@@ -2,7 +2,7 @@
 
 ComfyUI custom nodes for text generation through [VapeurAI](https://vapeur.ai/).
 
-Requests use `api.vapeur.ai` first and fall back once to `apiv2.vapeur.ai` on
+Vapeur requests use `api.vapeur.ai` first and fall back once to `apiv2.vapeur.ai` on
 connection errors or connection timeouts, preserving the API path and payload.
 HTTP errors and failures after connecting do not trigger endpoint switching.
 
@@ -16,6 +16,7 @@ HTTP errors and failures after connecting do not trigger endpoint switching.
 - `ComfyUI-LLM Qwen 百炼` (direct Alibaba Cloud Model Studio, video input)
 - `ComfyUI-LLM 百炼 ASR 转写` (speech-to-text for a VIDEO)
 - `ComfyUI-LLM Agent Node`
+- `ComfyUI-LLM Qwen Agent` (Bailian planner with optional Omni analysis)
 - `ComfyUI-LLM 加载 Skill 提示词`, `视频参数`, `拆分分段提示词`, `拼接分段视频` (short-drama helpers)
 
 GPT, Claude, Gemini, and Qwen accept one optional ComfyUI `IMAGE` for image
@@ -274,6 +275,38 @@ and `skills/短剧复刻/`. Workflows select them explicitly; keyword auto-routi
 does not target them. Both deliver text only, so the Agent node does not
 require an image artifact for them.
 
+### Qwen Agent
+
+Install the same local Agents SDK runtime as the Agent node below and configure
+`BAILIAN_API_KEY` and `BAILIAN_BASE_URL` as for Qwen 百炼. Restart ComfyUI and
+any separate Agent service after updating the plugin. Existing GPT workflows
+keep their original node and settings.
+
+The default planner is `qwen4-max`. You can also select `qwen3.8-max` or
+`qwen3.8-flash`. The planner uses Bailian Responses. Skill selection, tools,
+files and result checks run in the local worker. Only image generation and
+editing need separate Vapeur credentials.
+
+- For a reference clip, connect `video` or pass an `original_mp4` path under
+  ComfyUI output. Select 短剧复刻 and describe the requested analysis in
+  `prompt`. Connect one mono or stereo `audio` clip for a separate recording.
+- With media attached the planner calls `analyze_video`. The worker sends
+  the clip to `qwen3.8-omni-flash` and reuses the report for that job.
+  If the planner skips analysis the worker stops delivery. Allow at least
+  two turns for a tool call and the answer. The default is 12.
+- For text or images alone, including a prior LLM node's report connected
+  to `prompt`, the planner skips Omni. Outputs are images, text and video.
+- `video_fps=0` leaves sampling to the service. Higher sampling may cost more.
+  The worker checks file metadata and flags strong frame changes for clips
+  up to 120 seconds. These timestamps are candidates and may include motion
+  or flashes. Review dialogue and timing before publication.
+
+Inputs are staged under the job directory. Media up to 1 GB per file is sent
+to Bailian, using temporary upload for larger payloads. Disabling
+`publish_to_oss` (off by default) controls output publishing only. See
+`state.json` under `usage.by_model` for reported tokens and request counts.
+Check the Bailian console for actual charges.
+
 ### Agent node
 
 With distributed scheduling enabled, `ComfyUI-LLM Agent SDK` now uses the
@@ -442,6 +475,7 @@ the source of truth if OSS upload fails.
 | Qwen 百炼 | `{BAILIAN_BASE_URL}/compatible-mode/v1/chat/completions` (stream); uploads: `/api/v1/uploads` | Bearer |
 | 百炼 ASR | `{BAILIAN_BASE_URL}/api/v1/services/audio/asr/transcription` (async) + `/api/v1/tasks/{id}` | Bearer |
 | Agent Node | `/v1/responses` | Bearer |
+| Qwen Agent | `/compatible-mode/v1/responses` and `/compatible-mode/v1/chat/completions` | Bailian Bearer |
 | Agent images (`gpt-image-2`) | `/v1/images/generations`, `/v1/images/edits` | Bearer |
 | Agent images (`bananapro`) | `/gemini/v1beta/models/gemini-3-pro-image:generateContent` | `x-goog-api-key` |
 
