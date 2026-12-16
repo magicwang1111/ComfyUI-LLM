@@ -216,19 +216,23 @@ def encode_single_image(image):
     return _encode_png(array[0])
 
 
-def _encode_png(array):
+def _pil_image(array):
     if array.shape[-1] not in (3, 4):
         raise ValueError("IMAGE input must have 3 RGB or 4 RGBA channels.")
 
     pixels = np.clip(array, 0.0, 1.0)
     pixels = np.rint(pixels * 255.0).astype(np.uint8)
-    pil_image = Image.fromarray(pixels, mode="RGBA" if pixels.shape[-1] == 4 else "RGB")
+    return Image.fromarray(pixels)
+
+
+def _encode_png(array):
+    pil_image = _pil_image(array)
     output = io.BytesIO()
     pil_image.save(output, format="PNG")
     return base64.b64encode(output.getvalue()).decode("ascii")
 
 
-def _openai_messages(system_prompt, user_prompt, image_b64=None):
+def _openai_messages(system_prompt, user_prompt, image_b64=None, image_mime="image/png"):
     messages = []
     if system_prompt.strip():
         messages.append({"role": "system", "content": system_prompt.strip()})
@@ -238,7 +242,7 @@ def _openai_messages(system_prompt, user_prompt, image_b64=None):
             {"type": "text", "text": user_prompt},
             {
                 "type": "image_url",
-                "image_url": {"url": f"data:image/png;base64,{image_b64}"},
+                "image_url": {"url": f"data:{image_mime};base64,{image_b64}"},
             },
         ]
     else:
@@ -247,7 +251,7 @@ def _openai_messages(system_prompt, user_prompt, image_b64=None):
     return messages
 
 
-def build_gpt_payload(model, thinking_level, system_prompt, user_prompt, image_b64=None):
+def build_gpt_payload(model, thinking_level, system_prompt, user_prompt, image_b64=None, image_mime="image/png"):
     spec = validate_common("gpt", model, thinking_level, system_prompt, user_prompt)
     effort = spec.get("off_effort", "none") if thinking_level == "off" else thinking_level
     minimum = spec.get("min_thinking")
@@ -256,7 +260,7 @@ def build_gpt_payload(model, thinking_level, system_prompt, user_prompt, image_b
     if spec.get("api") == "responses":
         content = [{"type": "input_text", "text": user_prompt}]
         if image_b64:
-            content.append({"type": "input_image", "image_url": f"data:image/png;base64,{image_b64}"})
+            content.append({"type": "input_image", "image_url": f"data:{image_mime};base64,{image_b64}"})
         payload = {
             "model": model,
             "input": [{"role": "user", "content": content}],
@@ -270,7 +274,7 @@ def build_gpt_payload(model, thinking_level, system_prompt, user_prompt, image_b
         return payload
     payload = {
         "model": model,
-        "messages": _openai_messages(system_prompt, user_prompt, image_b64),
+        "messages": _openai_messages(system_prompt, user_prompt, image_b64, image_mime),
         "max_completion_tokens": spec["max_tokens"],
         "stream": False,
     }
@@ -293,7 +297,7 @@ def build_deepseek_payload(model, thinking_level, system_prompt, user_prompt):
     return payload
 
 
-def build_claude_payload(model, thinking_level, system_prompt, user_prompt, image_b64=None):
+def build_claude_payload(model, thinking_level, system_prompt, user_prompt, image_b64=None, image_mime="image/png"):
     spec = validate_common("claude", model, thinking_level, system_prompt, user_prompt)
     content = []
     if image_b64:
@@ -302,7 +306,7 @@ def build_claude_payload(model, thinking_level, system_prompt, user_prompt, imag
                 "type": "image",
                 "source": {
                     "type": "base64",
-                    "media_type": "image/png",
+                    "media_type": image_mime,
                     "data": image_b64,
                 },
             }
@@ -344,13 +348,13 @@ def build_claude_payload(model, thinking_level, system_prompt, user_prompt, imag
     return payload
 
 
-def build_gemini_payload(model, thinking_level, system_prompt, user_prompt, image_b64=None):
+def build_gemini_payload(model, thinking_level, system_prompt, user_prompt, image_b64=None, image_mime="image/png"):
     spec = validate_common("gemini", model, thinking_level, system_prompt, user_prompt)
     parts = [{"text": user_prompt}]
     if isinstance(image_b64, str):
         image_b64 = [image_b64] if image_b64 else []
     parts.extend(
-        {"inlineData": {"mimeType": "image/png", "data": data}}
+        {"inlineData": {"mimeType": image_mime, "data": data}}
         for data in (image_b64 or ())
     )
 
@@ -388,48 +392,163 @@ def build_qwen_payload(model, system_prompt, user_prompt):
     }
 
 
-def build_request(provider, model, thinking_level, system_prompt, user_prompt, image=None):
-    if provider == "gemini":
-        validate_common(provider, model, thinking_level, system_prompt, user_prompt, image)
-        images_b64 = []
-        if image is not None:
-            batch = _image_batch_array(image)
-            if len(batch) == 0:
-                raise ValueError("IMAGE batch must contain at least one image.")
-            images_b64 = [_encode_png(frame) for frame in batch]
-        path = f"/gemini/v1beta/models/{quote(model, safe='')}:generateContent"
-        return path, build_gemini_payload(model, thinking_level, system_prompt, user_prompt, images_b64)
+def _request_bytes(payload):
+    return json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
 
-    image_b64 = encode_single_image(image) if image is not None else None
-    if provider == "gpt":
-        validate_common(provider, model, thinking_level, system_prompt, user_prompt, image)
-        path = "/v1/responses" if model_spec(provider, model).get("api") == "responses" else "/v1/chat/completions"
-        return path, build_gpt_payload(
-            model, thinking_level, system_prompt, user_prompt, image_b64
+
+def _compression_config(provider):
+    options = load_config().get("image_compression", {})
+    if not isinstance(options, dict):
+        raise ValueError("image_compression must be an object.")
+    overrides = options.get("providers", {})
+    if not isinstance(overrides, dict) or not isinstance(overrides.get(provider, {}), dict):
+        raise ValueError(f"image_compression.providers.{provider} must be an object.")
+    return {**options, **overrides.get(provider, {})}
+
+
+def _body_limit(provider, options):
+    key = f"COMFYUI_LLM_{provider.upper()}_MAX_BODY_BYTES"
+    if os.getenv(key):
+        return _positive_int(os.environ[key], key, None)
+    limit = options.get("max_request_mb", 16)
+    if type(limit) not in (int, float) or not 1 <= limit * 2**20 < float("inf"):
+        raise ValueError("image_compression.max_request_mb must be a positive size in MiB.")
+    return int(limit * 2**20)
+
+
+def _image_settings(options, long_side):
+    for key in ("enabled", "preserve_small_png"):
+        if not isinstance(options.get(key, True), bool):
+            raise ValueError(f"image_compression.{key} must be a boolean.")
+    if not options.get("enabled", True):
+        return [(None, None)]
+    edge = options.get("max_long_edge", 1536)
+    quality = options.get("jpeg_quality", 88)
+    if type(edge) is not int or edge <= 0 or type(quality) is not int or not 1 <= quality <= 100:
+        raise ValueError("image_compression needs a positive integer max_long_edge and jpeg_quality 1–100.")
+    minimum = options.get("min_long_edge", min(512, edge))
+    floor = options.get("min_jpeg_quality", min(60, quality))
+    if type(minimum) is not int or not 0 < minimum <= edge or type(floor) is not int or not 0 < floor <= quality:
+        raise ValueError("image_compression minimums must be positive integers no greater than their maximums.")
+    settings = []
+    if long_side <= min(512, edge) and options.get("preserve_small_png", True):
+        settings.append((None, None))
+    for size, level in [(edge, quality), (1280, 80), (1024, 75), (768, 68), (minimum, floor)]:
+        step = (max(minimum, min(edge, size)), max(floor, min(quality, level)))
+        if step not in settings:
+            settings.append(step)
+    return settings
+
+
+def _encode_jpeg(frame, edge, quality):
+    image = _pil_image(frame)
+    image.thumbnail((edge, edge), Image.Resampling.LANCZOS)
+    if image.mode == "RGBA":
+        background = Image.new("RGB", image.size, "white")
+        background.paste(image, mask=image.getchannel("A"))
+        image = background
+    output = io.BytesIO()
+    image.save(output, format="JPEG", quality=quality)
+    return base64.b64encode(output.getbuffer()).decode("ascii")
+
+
+def fit_image_payload(provider, image, build_payload):
+    batch = _image_batch_array(image)
+    if not len(batch):
+        raise ValueError("IMAGE batch must contain at least one image.")
+    if provider not in {"gemini", "bailian"} and len(batch) != 1:
+        raise ValueError("Exactly one image is supported; provide an IMAGE batch of size 1.")
+    options = _compression_config(provider)
+    limit = _body_limit(provider, options)
+    settings = _image_settings(options, max(batch.shape[1:3]))
+    # Measure each provider's actual JSON envelope once. Base64 adds one byte per character.
+    overhead = {}
+    for edge, quality in settings:
+        mime = "image/png" if quality is None else "image/jpeg"
+        if mime not in overhead:
+            template = build_payload(["x"] * len(batch), mime)
+            overhead[mime] = len(_request_bytes(template)) - len(batch)
+        size = overhead[mime]
+        if size >= limit:
+            break
+        images = []
+        for frame in batch:
+            data = _encode_png(frame) if quality is None else _encode_jpeg(frame, edge, quality)
+            size += len(data)
+            if size > limit:
+                break
+            images.append(data)
+        else:
+            return build_payload(images, mime)
+    raise ValueError(
+        f"{provider} 请求无法放入 {limit} 字节上限（{len(batch)} 张图片，至少 {size} 字节）。"
+        "请减少参考图、缩短提示词或压缩视频。请求未发送。"
+    )
+
+
+def checked_request_bytes(provider, payload):
+    body = _request_bytes(payload)
+    if provider == "gemini":
+        # Keep the existing separate 64 MiB MP4 policy for video without images.
+        types = {
+            part.get("inlineData", {}).get("mimeType", "")
+            for content in payload.get("contents", [])
+            for part in content.get("parts", [])
+        }
+        if "video/mp4" in types and not any(t.startswith("image/") for t in types):
+            return body
+    limit = _body_limit(provider, _compression_config(provider))
+    if len(body) > limit:
+        raise ValueError(
+            f"{provider} 请求体 {len(body)} 字节超过上限 {limit} 字节。"
+            "请缩短提示词、减少参考图或压缩视频。请求未发送。"
         )
+    return body
+
+
+def build_request(provider, model, thinking_level, system_prompt, user_prompt, image=None, *, video_b64=None):
+    if provider == "deepseek" and image is not None:
+        raise ValueError("DeepSeek node does not support image input.")
+    spec = validate_common(provider, model, thinking_level, system_prompt, user_prompt, image)
+    args = model, thinking_level, system_prompt, user_prompt
     if provider == "deepseek":
-        if image is not None:
-            raise ValueError("DeepSeek node does not support image input.")
-        return "/v1/chat/completions", build_deepseek_payload(
-            model, thinking_level, system_prompt, user_prompt
-        )
-    if provider == "claude":
-        return "/claude/v1/messages", build_claude_payload(
-            model, thinking_level, system_prompt, user_prompt, image_b64
-        )
-    if provider == "qwen":
-        validate_common(provider, model, thinking_level, system_prompt, user_prompt, image)
-        if image_b64:
-            # Vapeur's native route currently drops inline images; use chat for vision.
-            return "/v1/chat/completions", {
-                "model": model,
-                "messages": _openai_messages(system_prompt, user_prompt, image_b64),
-                "stream": False,
-            }
+        return "/v1/chat/completions", build_deepseek_payload(*args)
+    if provider == "qwen" and image is None:
         return "/qwen/api/v1/services/aigc/multimodal-generation/generation", build_qwen_payload(
             model, system_prompt, user_prompt
         )
-    raise ValueError(f"Unsupported provider: {provider}")
+    if provider == "gemini":
+        path = f"/gemini/v1beta/models/{quote(model, safe='')}:generateContent"
+    elif provider == "claude":
+        path = "/claude/v1/messages"
+    elif provider == "gpt" and spec.get("api") == "responses":
+        path = "/v1/responses"
+    else:
+        path = "/v1/chat/completions"
+
+    def build_payload(images, mime):
+        if provider == "gemini":
+            payload = build_gemini_payload(*args, images, mime)
+            if video_b64 is not None:
+                payload["contents"][0]["parts"].append(
+                    {"inlineData": {"mimeType": "video/mp4", "data": video_b64}}
+                )
+            return payload
+        data = images[0] if images else None
+        if provider == "gpt":
+            return build_gpt_payload(*args, data, mime)
+        if provider == "claude":
+            return build_claude_payload(*args, data, mime)
+        # Vapeur's native Qwen route drops inline images; use chat for vision.
+        return {
+            "model": model,
+            "messages": _openai_messages(system_prompt, user_prompt, data, mime),
+            "stream": False,
+        }
+
+    if image is None:
+        return path, build_payload([], "image/png")
+    return path, fit_image_payload(provider, image, build_payload)
 
 
 def extract_text(provider, response):
@@ -646,11 +765,7 @@ class VapeurLLMClient:
 
     async def generate(self, provider, path, payload):
         attempts = self.max_retries + 1
-        request_body = json.dumps(
-            payload,
-            ensure_ascii=False,
-            separators=(",", ":"),
-        ).encode("utf-8")
+        request_body = checked_request_bytes(provider, payload)
         for attempt in range(attempts):
             try:
                 response = await self._client.post(

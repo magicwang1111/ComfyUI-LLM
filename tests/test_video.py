@@ -1,11 +1,14 @@
 import asyncio
 import base64
 import io
+import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+import httpx
 import numpy as np
 from PIL import Image
 
@@ -88,6 +91,69 @@ class VideoTests(unittest.TestCase):
                     with Image.open(io.BytesIO(raw)) as image:
                         self.assertEqual(image.getpixel((0, 0)), tuple((color * 255).astype(int)))
                 self.assertEqual(text, "final")
+
+    def test_gemini_resizes_rgba_and_preserves_batch_order(self):
+        batch = np.zeros((3, 320, 1920, 4), dtype=np.float32)
+        batch[0, :, :, [0, 3]] = 1
+        batch[1, :, :, [1, 3]] = 1
+        _, payload = llm.build_request("gemini", "gemini-3.8-flash", "off", "", "describe", batch)
+        images = payload["contents"][0]["parts"][1:]
+        self.assertEqual(len(images), 3)
+        for part, color in zip(images, [(255, 0, 0), (0, 255, 0), (255, 255, 255)]):
+            self.assertEqual(part["inlineData"]["mimeType"], "image/jpeg")
+            with Image.open(io.BytesIO(base64.b64decode(part["inlineData"]["data"]))) as image:
+                self.assertEqual(image.format, "JPEG")
+                self.assertEqual(image.size, (1536, 256))
+                np.testing.assert_allclose(image.getpixel((0, 0)), color, atol=2)
+
+    def test_gemini_budget_includes_video_and_utf8_and_recompresses_all_images(self):
+        batch = np.random.default_rng(42).random((8, 320, 640, 3), dtype=np.float32)
+        video = base64.b64encode(bytes(300000)).decode("ascii")
+        with patch.dict(os.environ, COMFYUI_LLM_GEMINI_MAX_BODY_BYTES="1200000"):
+            _, payload = llm.build_request(
+                "gemini", "gemini-3.8-flash", "off", "说明", "描述服装", batch, video_b64=video,
+            )
+        parts = payload["contents"][0]["parts"]
+        self.assertEqual(len(parts), 10)
+        self.assertEqual(parts[-1]["inlineData"]["data"], video)
+        self.assertLessEqual(len(json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode()), 1200000)
+        for part in parts[1:-1]:
+            with Image.open(io.BytesIO(base64.b64decode(part["inlineData"]["data"]))) as image:
+                self.assertEqual(image.size, (512, 256))
+
+    def test_gemini_impossible_budget_stops_before_client_creation(self):
+        with patch.dict(os.environ, COMFYUI_LLM_GEMINI_MAX_BODY_BYTES="1500"), \
+                patch.object(nodes, "create_runtime_client") as create:
+            with self.assertRaisesRegex(ValueError, "请求未发送"):
+                asyncio.run(nodes.GeminiLLMNode().generate(
+                    model="gemini-3.8-flash", user_prompt="describe",
+                    image=np.zeros((2, 64, 640, 3), dtype=np.float32),
+                ))
+            create.assert_not_called()
+
+    def test_gemini_final_guard_counts_actual_bytes_before_post(self):
+        sent = []
+
+        def handle(request):
+            sent.append(request.content)
+            return httpx.Response(200, json={})
+
+        async def run():
+            client = llm.VapeurLLMClient("test", transport=httpx.MockTransport(handle))
+            try:
+                batch = np.zeros((1, 8, 8, 3), dtype=np.float32)
+                path, payload = llm.build_request("gemini", "gemini-3.8-flash", "off", "", "服装", batch)
+                body = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode()
+                with patch.dict(os.environ, COMFYUI_LLM_GEMINI_MAX_BODY_BYTES=str(len(body))):
+                    await client.generate("gemini", path, payload)
+                    payload["contents"][0]["parts"][0]["text"] += "!"
+                    with self.assertRaisesRegex(ValueError, "请求未发送"):
+                        await client.generate("gemini", path, payload)
+                self.assertEqual(sent, [body])
+            finally:
+                await client.close()
+
+        asyncio.run(run())
 
     def test_custom_system_prompt_is_preserved(self):
         client = FakeClient()

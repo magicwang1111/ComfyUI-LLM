@@ -79,6 +79,8 @@ def _api_guidance(exc):
         return ValueError(
             f"{exc} Check VAPEUR_API_KEY, billing, and model access."
         )
+    if exc.status_code == 413:
+        return ValueError(f"{exc} 请求体超过上游限制，请减少图片数量或压缩视频。")
     if exc.status_code == 429:
         return ValueError(f"{exc} Check billing/quota or request rate according to the API error above.")
     return ValueError(str(exc))
@@ -126,21 +128,8 @@ class _BaseLLMNode:
         user_prompt="",
         image=None,
     ):
-        validate_common(
-            self.PROVIDER,
-            model,
-            thinking_level,
-            system_prompt,
-            user_prompt,
-            image,
-        )
-        path, payload = build_request(
-            self.PROVIDER,
-            model,
-            thinking_level,
-            system_prompt,
-            user_prompt,
-            image,
+        path, payload = await asyncio.to_thread(
+            build_request, self.PROVIDER, model, thinking_level, system_prompt, user_prompt, image,
         )
         return await self._generate_payload(path, payload)
 
@@ -198,9 +187,7 @@ class GeminiLLMNode(_BaseLLMNode):
             return await super().generate(model, thinking_level, system_prompt, user_prompt, image)
         if system_prompt == DEFAULT_SYSTEM_PROMPT:
             system_prompt = VIDEO_SYSTEM_PROMPT
-        path, payload = build_request(
-            self.PROVIDER, model, thinking_level, system_prompt, user_prompt, image,
-        )
+        validate_common(self.PROVIDER, model, thinking_level, system_prompt, user_prompt, image)
         if original_mp4:
             source = Path(original_mp4).resolve()
             if source.suffix.lower() != ".mp4" or not source.is_relative_to(_comfy_directory("output")):
@@ -208,8 +195,9 @@ class GeminiLLMNode(_BaseLLMNode):
             video_b64 = await asyncio.to_thread(encode_mp4, source)
         else:
             video_b64 = await asyncio.to_thread(encode_video, video)
-        payload["contents"][0]["parts"].append(
-            {"inlineData": {"mimeType": "video/mp4", "data": video_b64}}
+        path, payload = await asyncio.to_thread(
+            build_request, self.PROVIDER, model, thinking_level, system_prompt, user_prompt,
+            image, video_b64=video_b64,
         )
         return await self._generate_payload(path, payload)
 
@@ -263,6 +251,8 @@ class BailianQwenNode:
         except BailianAPIError as exc:
             if exc.status_code in {401, 403}:
                 raise ValueError(f"{exc} 请检查 BAILIAN_API_KEY、业务空间与模型开通情况。") from exc
+            if exc.status_code == 413:
+                raise ValueError(f"{exc} 请求体超过上游限制，请减少图片数量或压缩视频。") from exc
             raise ValueError(str(exc)) from exc
         return extract_bailian_text(response), response_json(response)
 

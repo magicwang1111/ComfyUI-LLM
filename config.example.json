@@ -5,6 +5,16 @@
   "request_timeout": 600,
   "request_retries": 1,
   "retry_delay": 2,
+  "image_compression": {
+    "enabled": true,
+    "max_long_edge": 1536,
+    "jpeg_quality": 88,
+    "min_long_edge": 512,
+    "min_jpeg_quality": 60,
+    "max_request_mb": 16,
+    "preserve_small_png": true,
+    "providers": {}
+  },
   "allowed_input_roots": [],
   "allowed_output_roots": [],
   "tiktok_database": {

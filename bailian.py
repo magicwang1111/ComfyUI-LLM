@@ -21,8 +21,8 @@ from .llm import (
     DEFAULT_TIMEOUT,
     RETRYABLE_HTTP_STATUS_CODES,
     _error_message,
-    _encode_png,
-    _image_batch_array,
+    checked_request_bytes,
+    fit_image_payload,
     _positive_int,
     load_config,
 )
@@ -122,7 +122,8 @@ def thinking_params(model, thinking_level):
     return {}
 
 
-def build_bailian_payload(model, thinking_level, system_prompt, user_prompt, image_b64=None, video_url=None):
+def build_bailian_payload(model, thinking_level, system_prompt, user_prompt, image_b64=None, video_url=None,
+                          image_mime="image/png"):
     if model not in BAILIAN_MODELS:
         raise ValueError(f"Unsupported 百炼 model: {model}")
     if not isinstance(user_prompt, str) or not user_prompt.strip():
@@ -136,7 +137,7 @@ def build_bailian_payload(model, thinking_level, system_prompt, user_prompt, ima
             content.append({"type": "video_url", "video_url": {"url": video_url}})
         # One image_url part per batch frame, in batch order (str kept for single-image callers).
         for data in ([image_b64] if isinstance(image_b64, str) else image_b64 or ()):
-            content.append({"type": "image_url", "image_url": {"url": f"data:image/png;base64,{data}"}})
+            content.append({"type": "image_url", "image_url": {"url": f"data:{image_mime};base64,{data}"}})
         content.append({"type": "text", "text": user_prompt})
     else:
         content = user_prompt
@@ -257,7 +258,7 @@ class BailianClient:
         }
         if _uses_temp_url(payload):
             headers["X-DashScope-OssResourceResolve"] = "enable"
-        body = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        body = checked_request_bytes("bailian", payload)
         attempts = self.max_retries + 1
         for attempt in range(attempts):
             try:
@@ -399,16 +400,19 @@ async def transcribe_video(video, language="auto", timestamps=True, diarization=
 
 
 async def generate_bailian(model, thinking_level, system_prompt, user_prompt, image=None, video=None):
-    image_b64 = None
-    if image is not None:
-        batch = _image_batch_array(image)
-        if len(batch) == 0:
-            raise ValueError("IMAGE batch must contain at least one image.")
-        image_b64 = [_encode_png(frame) for frame in batch]
     client = create_bailian_client()
     try:
         video_url = await video_reference(client, model, video) if video is not None else None
-        payload = build_bailian_payload(model, thinking_level, system_prompt, user_prompt, image_b64, video_url)
+
+        def build_payload(images, mime):
+            return build_bailian_payload(
+                model, thinking_level, system_prompt, user_prompt, images, video_url, mime,
+            )
+
+        if image is None:
+            payload = build_payload(None, "image/png")
+        else:
+            payload = await asyncio.to_thread(fit_image_payload, "bailian", image, build_payload)
         return await client.chat(payload)
     finally:
         await client.close()

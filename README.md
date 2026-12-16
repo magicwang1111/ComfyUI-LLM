@@ -19,8 +19,8 @@ HTTP errors and failures after connecting do not trigger endpoint switching.
 - `ComfyUI-LLM Qwen Agent` (Bailian planner with optional Omni analysis)
 - `ComfyUI-LLM 加载 Skill 提示词`, `视频参数`, `拆分分段提示词`, `拼接分段视频` (short-drama helpers)
 
-GPT, Claude, Gemini, and Qwen accept one optional ComfyUI `IMAGE` for image
-understanding. DeepSeek is text-only. The provider nodes return:
+GPT, Claude, and Vapeur Qwen accept a single image. Gemini and Bailian Qwen
+accept an ordered `IMAGE` batch. DeepSeek is text-only. The provider nodes return:
 
 - `text`: final model text, excluding thinking blocks
 - `response_json`: formatted provider response for diagnostics
@@ -175,6 +175,32 @@ lyrics: in a 2026-11-11 test it transcribed (and misheard) the song in a
 music-only clip, while a synthetic voice-over was transcribed exactly in about
 3 s. To replace an Omni model, feed the transcript plus product facts into
 `Qwen 百炼` with `qwen3.8-flash` and the video still connected for visuals.
+
+### Image compression and request limits
+
+GPT, Claude, Gemini, Vapeur Qwen and Bailian Qwen keep images up to 512 pixels
+on the long side as PNG when they fit. Larger images use JPEG (quality 88)
+with a maximum long side of 1536 pixels. Images keep their aspect ratio and
+order. JPEG uses white behind transparency. The node retries encoding locally
+from the original pixels down to 512 pixels at quality 60. It never drops
+images or splits calls. Agent image generation and ASR use separate paths.
+
+The default local body limit is 16 MiB. The final check counts the exact UTF-8
+JSON sent, including prompts, Base64 images and attached video. It also covers
+text requests including DeepSeek. Gemini video without images retains the
+separate MP4 limit below. Oversize requests stop before chat submission.
+Upstream limits may differ.
+
+Copy `image_compression` from `config.example.json` into `config.local.json`
+to customize the defaults. `enabled: false` preserves full-size PNG while
+keeping the size check. `preserve_small_png: false` uses JPEG for small images.
+Use positive integer edge lengths and JPEG qualities from 1 to 100. Set
+`max_request_mb` in MiB. Provider overrides inherit the other settings.
+For example, `"providers": {"claude": {"max_request_mb": 8}}` sets a lower
+limit for Claude. Valid keys are `gpt`, `claude`, `gemini`, `qwen`, `bailian`
+and `deepseek`. A positive integer environment value in bytes takes precedence,
+using `COMFYUI_LLM_<PROVIDER>_MAX_BODY_BYTES` such as
+`COMFYUI_LLM_GEMINI_MAX_BODY_BYTES`.
 
 ### Gemini video to product voice-over
 
