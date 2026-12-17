@@ -459,6 +459,22 @@ retries. HTTP 400/401/403/429 errors are returned immediately. If the upstream
 service remains unavailable, the node reports the original error and attempt
 count; retrying cannot repair an unavailable provider channel.
 
+Agent image edits send options and files in the multipart body. The Agent records
+`image_request`, `image_response`, `tool_error` and `agent_final` events. Use
+`call_id` to correlate events, `request_ms` for upstream latency, and
+`request_id` for provider support when available. Tool errors include the failing
+stage. The final explanation is redacted and limited to 4,000 characters.
+
+Paid image POSTs do not automatically retry read/write failures. Each job reserves
+`.image-pending/` before submission and clears it after saving the image or a
+known rejection. An uncertain response, download or save failure blocks further
+image submissions in that job, including after a worker restart. Already running
+parallel calls can finish. The synchronous image endpoint has no configured
+status lookup. Check the provider dashboard using the request ID, time and model.
+Recover any existing result first. Only start a new job after verifying that no
+result can be recovered and confirming the billing outcome. New jobs have separate
+reservations. Never remove a live worker's reservation.
+
 Relative `input_path` and `output_dir` values resolve inside ComfyUI's input
 and output roots. The Agent node follows any account prefix applied through
 ComfyUI's standard save-path helper. Absolute paths must be included in

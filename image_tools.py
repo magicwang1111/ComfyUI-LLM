@@ -1,8 +1,8 @@
-import asyncio
 import base64
 import io
 import json
 import math
+import time
 from pathlib import Path
 
 import httpx
@@ -10,6 +10,7 @@ import numpy as np
 from PIL import Image, ImageOps
 
 from .api_client import VapeurAsyncClient
+from .image_call import clean, current_call, response_id
 
 
 SUPPORTED_IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
@@ -182,38 +183,62 @@ class VapeurImageClient:
         return {"Authorization": f"Bearer {self.api_key}"}
 
     async def _request(self, method, path, **kwargs):
-        attempts = self.max_retries + 1
-        for attempt in range(attempts):
-            try:
-                response = await self.client.request(method, path, headers=self.headers, **kwargs)
-                if response.status_code >= 400:
-                    message = response.text[:1000]
-                    try:
-                        payload = response.json()
-                        error = payload.get("error", payload)
-                        message = error.get("message", error) if isinstance(error, dict) else error
-                    except ValueError:
-                        pass
-                    raise ValueError(f"Vapeur image API error {response.status_code}: {message}")
-                return response
-            except (httpx.TimeoutException, httpx.TransportError) as exc:
-                if attempt + 1 >= attempts:
-                    raise ValueError(
-                        f"Vapeur image request failed after {attempts} attempt(s): {type(exc).__name__}: {exc}"
-                    ) from exc
-                if self.retry_delay:
-                    await asyncio.sleep(self.retry_delay)
-        raise RuntimeError("unreachable")
+        call = current_call.get()
+        if call:
+            call.begin()
+        started = time.monotonic()
+        try:
+            response = await self.client.request(method, path, headers=self.headers, **kwargs)
+        except httpx.RequestError as exc:
+            if call:
+                call.meta['request_ms'] = round((time.monotonic() - started) * 1000)
+                # Read/write timeouts remain unresolved even if a backup endpoint is available.
+                if not call.completed_requests and isinstance(exc, (httpx.ConnectError, httpx.ConnectTimeout, httpx.PoolTimeout)):
+                    call.release()
+            raise
+        duration = round((time.monotonic() - started) * 1000)
+        try:
+            payload = response.json()
+        except ValueError:
+            payload = None
+        fields = payload if isinstance(payload, dict) else {}
+        error = fields.get('error')
+        message = error.get('message') if isinstance(error, dict) else error
+        message = message or fields.get('message')
+        if not message and not response.is_success and response.headers.get('content-type', '').startswith('text/plain'):
+            message = response.text[:1000]
+        message = message or response.reason_phrase
+        if call:
+            request_id = response_id(response.headers, fields, message)
+            call.response(response.status_code, clean(request_id, self.api_key, limit=96), duration)
+        if not response.is_success or error:
+            prompt = (kwargs.get('data') or kwargs.get('json') or {}).get('prompt')
+            detail = clean(message, self.api_key, prompt)
+            raise ValueError(f'Vapeur image API error {response.status_code}: {detail}')
+        if call:
+            call.stage = 'decode'
+        if payload is None:
+            raise ValueError('Image API returned invalid JSON.')
+        return payload
 
     async def _materialize(self, payload):
         images = []
+        call = current_call.get()
         for item in _decode_image_response(payload):
+            if call:
+                call.stage = 'decode'
             encoded = item.get("b64_json")
             if encoded:
                 raw = base64.b64decode(encoded, validate=True)
             elif item.get("url"):
+                if call:
+                    call.stage = 'download'
                 response = await self.download_client.get(item["url"])
+                if call:
+                    call.event('image_download', f'图片下载 HTTP {response.status_code}', download_status=response.status_code)
                 response.raise_for_status()
+                if call:
+                    call.stage = 'decode'
                 content_type = response.headers.get("content-type", "")
                 if content_type and not content_type.startswith("image/"):
                     raise ValueError(f"Image URL returned unexpected content type: {content_type}")
@@ -239,8 +264,8 @@ class VapeurImageClient:
             "quality": "high",
             "output_format": "png",
         }
-        response = await self._request("POST", "/v1/images/generations", json=payload)
-        return await self._materialize(response.json())
+        result = await self._request("POST", "/v1/images/generations", json=payload)
+        return await self._materialize(result)
 
     async def edit(
         self,
@@ -284,11 +309,11 @@ class VapeurImageClient:
                 "quality": "high",
                 "output_format": "png",
             }
-            response = await self._request("POST", "/v1/images/edits", params=data, files=files)
+            response = await self._request("POST", "/v1/images/edits", data=data, files=files)
         finally:
             for handle in handles:
                 handle.close()
-        return await self._materialize(response.json())
+        return await self._materialize(response)
 
     async def close(self):
         await self.client.aclose()
@@ -382,7 +407,7 @@ class VapeurNanoBananaClient(VapeurImageClient):
         payload = self._payload(prompt, size, image_paths, size_reference=size_reference)
         for _ in range(max(1, min(int(n), 10))):
             response = await self._request("POST", path, json=payload)
-            images.extend(self._materialize_nano_banana(response.json()))
+            images.extend(self._materialize_nano_banana(response))
         return images
 
     async def generate(self, prompt, model=BANANAPRO_IMAGE_MODEL, n=1, size="1024x1024"):

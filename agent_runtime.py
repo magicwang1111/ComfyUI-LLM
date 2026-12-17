@@ -25,6 +25,7 @@ from agents.lifecycle import RunHooksBase
 from .api_client import VapeurAsyncClient
 from .artifact_store import _is_within, redact_task_credentials, safe_error_message
 from .fashion_prompt import load_script_references, post_copy_instruction, rules_instruction, select_rules_file
+from .image_call import ImageBatch, clean, current_call, traced_image_tool
 from .image_tools import (
     DEFAULT_IMAGE_MODEL,
     compose_contact_sheet,
@@ -528,13 +529,12 @@ class AgentRuntime:
             """Generate images with the configured image model and save final PNG files."""
             runtime._record(
                 "image_prompt",
-                f"图片提示词：\n{prompt}",
+                f"图片提示词：\n{clean(prompt, limit=8000)}",
                 tool="generate_image",
             )
-            runtime._record(
+            current_call.get().event(
                 "tool_start",
                 f"正在调用 {runtime.image_model} 生成图片…",
-                tool="generate_image",
                 count=n,
                 size=size,
             )
@@ -544,11 +544,11 @@ class AgentRuntime:
                 n=n,
                 size=size,
             )
+            current_call.get().stage = 'save'
             records = save_generated_images(images, runtime.artifact_store, output_name)
-            runtime._record(
+            current_call.get().event(
                 "tool_end",
                 f"图片生成完成，共 {len(records)} 张",
-                tool="generate_image",
                 count=len(records),
                 paths=[item.path for item in records],
             )
@@ -561,23 +561,22 @@ class AgentRuntime:
             size: str,
             output_name: str,
         ) -> str:
-            """Edit selected inputs. Use size='auto' to preserve the first selected image ratio at a 2048x2048 total pixel budget; use WIDTHxHEIGHT only when explicitly requested."""
+            """Edit selected inputs. image_indices are 1-based, starting at 1. Use size='auto' to preserve the first selected image ratio at a 2048x2048 total pixel budget; use WIDTHxHEIGHT only when explicitly requested."""
             selected = input_paths
             if image_indices:
                 selected = []
                 for index in image_indices:
                     if index < 1 or index > len(input_paths):
-                        raise ValueError(f"image index {index} is out of range.")
+                        raise ValueError(f"image index {index} is out of range. Number images starting at 1.")
                     selected.append(input_paths[index - 1])
             runtime._record(
                 "image_prompt",
-                f"图片编辑提示词：\n{prompt}",
+                f"图片编辑提示词：\n{clean(prompt, limit=8000)}",
                 tool="edit_images",
             )
-            runtime._record(
+            current_call.get().event(
                 "tool_start",
                 f"正在调用 {runtime.image_model} 编辑 {len(selected)} 张参考图…",
-                tool="edit_images",
                 input_count=len(selected),
                 output_count=n,
                 size=size,
@@ -595,11 +594,11 @@ class AgentRuntime:
                     else getattr(runtime, "size_reference_path", None)
                 ),
             )
+            current_call.get().stage = 'save'
             records = save_generated_images(images, runtime.artifact_store, output_name)
-            runtime._record(
+            current_call.get().event(
                 "tool_end",
                 f"图片编辑完成，共 {len(records)} 张",
-                tool="edit_images",
                 count=len(records),
                 paths=[item.path for item in records],
             )
@@ -619,7 +618,7 @@ class AgentRuntime:
                 )
             for index in reference_image_indices or []:
                 if index < 1 or index > len(input_paths):
-                    raise ValueError(f"reference image index {index} is out of range.")
+                    raise ValueError(f"reference image index {index} is out of range. Number images starting at 1.")
             inspection_count += 1
             filename = Path(output.path).name
             content = [{"type": "input_text", "text": checklist}]
@@ -686,7 +685,7 @@ class AgentRuntime:
             selected = outputs if not image_indices else []
             for index in image_indices:
                 if index < 1 or index > len(outputs):
-                    raise ValueError(f"image index {index} is out of range.")
+                    raise ValueError(f"image index {index} is out of range. Number images starting at 1.")
                 selected.append(outputs[index - 1])
             runtime._record(
                 "tool_start",
@@ -796,11 +795,12 @@ class AgentRuntime:
             )
             return json.dumps(result, ensure_ascii=False)
 
+        image_batch = ImageBatch(runtime)
         tools = [
             function_tool(list_input_files),
             function_tool(read_skill_resource),
-            function_tool(generate_image),
-            function_tool(edit_images),
+            function_tool(traced_image_tool(runtime, image_batch, generate_image)),
+            function_tool(traced_image_tool(runtime, image_batch, edit_images)),
             function_tool(inspect_generated_image),
             function_tool(make_contact_sheet),
             function_tool(run_skill_script),
@@ -853,7 +853,8 @@ You are executing the selected skill inside one ComfyUI node.
 Selected mode: {decision.mode}
 Delivery mode: {delivery_mode}
 Use the provided function tools to produce the actual deliverables; never claim an image or file exists unless a tool returned it.
-Original input files are numbered in the order returned by list_input_files.
+Original input files are numbered from 1 in the order returned by list_input_files. Never use index 0.
+If a paid image request is pending verification or denied by safety review, stop and explain. Do not resubmit.
 Use edit_images when visual references must be preserved and generate_image when there is no visual reference.
 For edit_images, pass size="auto" by default. It preserves dynamic image0's aspect ratio when available, otherwise the first selected input image's ratio, while targeting the same total pixels as 2048x2048. Pass an explicit WIDTHxHEIGHT only when the user explicitly requests that output size or aspect ratio.
 When image artifacts are required, a final text response before an image tool has successfully returned is invalid.
@@ -906,16 +907,32 @@ Use run_skill_script only for scripts explicitly shipped under this skill's scri
             f"本地输出目录：{self.artifact_store.outputs_dir}\n"
             f"可用输入文件：{json.dumps([str(path) for path in image_paths], ensure_ascii=False)}"
         )
-        result = await self._run_skill(
-            skill, prompt, agent, self._input_items(task, image_paths),
-            max_turns=self.max_turns,
-            hooks=self.hooks,
-            run_config=RunConfig(
-                tracing_disabled=True,
-                workflow_name=f"ComfyUI skill {skill.name}",
-                reasoning_item_id_policy="omit",
-            ),
-        )
+
+        def image_failure():
+            errors = [e for e in self.events if e['event'] == 'tool_error'
+                      and e.get('tool') in {'generate_image', 'edit_images'}]
+            return next((e['message'] for e in reversed(errors) if e.get('pending')),
+                        errors[-1]['message'] if errors else '')
+
+        try:
+            result = await self._run_skill(
+                skill, prompt, agent, self._input_items(task, image_paths),
+                max_turns=self.max_turns,
+                hooks=self.hooks,
+                run_config=RunConfig(
+                    tracing_disabled=True,
+                    workflow_name=f"ComfyUI skill {skill.name}",
+                    reasoning_item_id_policy="omit",
+                ),
+            )
+        except Exception as exc:
+            if (failure := image_failure()) and not self.artifact_store.records:
+                raise ValueError(f'{failure} ({type(exc).__name__})') from exc
+            raise
+        image_key = getattr(getattr(self, 'image_client', None), 'api_key', '')
+        explanation = clean(result.final_output or '', image_key, limit=4000).strip()
+        if explanation and not text_only and not video_delivery:
+            self._record('agent_final', explanation)
         if self.media and not self.media_result:
             raise ValueError("主模型未调用 analyze_video，已停止交付以避免遗漏参考素材。")
         image_outputs = [
@@ -927,7 +944,6 @@ Use run_skill_script only for scripts explicitly shipped under this skill's scri
             item.kind == "output" and item.status == "success" and item.content_type.startswith("video/")
             for item in self.artifact_store.records
         ):
-            explanation = str(result.final_output or "").strip()
             if explanation:
                 self._record("status", explanation)
             raise ValueError(
@@ -936,7 +952,9 @@ Use run_skill_script only for scripts explicitly shipped under this skill's scri
             )
         if not text_only and not video_delivery and not image_outputs:
             raise ValueError(
-                f"Skill {skill.name} 未生成任何图片产物，任务已终止，不会返回黑色占位图。"
+                f"Skill {skill.name} 未生成任何图片产物。"
+                + image_failure()
+                + (f"\nAgent 说明：{explanation}" if explanation else "")
             )
         image_outputs = self._enforce_output_contract(
             skill.name, image_paths, image_outputs, prompt=prompt

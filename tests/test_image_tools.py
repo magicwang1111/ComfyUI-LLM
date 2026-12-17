@@ -159,9 +159,12 @@ class ImageToolTests(unittest.TestCase):
     def test_edit_uses_multipart_and_multiple_images(self):
         async def handler(request):
             self.assertEqual(request.url.path, "/v1/images/edits")
+            self.assertFalse(request.url.query)
+            self.assertEqual(request.content.count(b'name="image"'), 2)
+            self.assertIn(b'name="prompt"\r\n\r\nedit\r\n', request.content)
             self.assertIn("multipart/form-data", request.headers["content-type"])
-            self.assertEqual(request.url.params["model"], "gpt-image-2")
-            self.assertEqual(request.url.params["size"], "2048x2048")
+            self.assertIn(b'name="model"\r\n\r\ngpt-image-2\r\n', request.content)
+            self.assertIn(b'name="size"\r\n\r\n2048x2048\r\n', request.content)
             return httpx.Response(200, json={"data": [{"b64_json": encoded_png("blue")}]})
 
         with tempfile.TemporaryDirectory() as temp:
@@ -216,7 +219,7 @@ class ImageToolTests(unittest.TestCase):
 
     def test_explicit_edit_size_is_not_overridden(self):
         async def handler(request):
-            self.assertEqual(request.url.params["size"], "2048x1536")
+            self.assertIn(b'name="size"\r\n\r\n2048x1536\r\n', request.content)
             return httpx.Response(200, json={"data": [{"b64_json": encoded_png()}]})
 
         with tempfile.TemporaryDirectory() as temp:
@@ -235,7 +238,7 @@ class ImageToolTests(unittest.TestCase):
 
     def test_auto_edit_size_uses_dynamic_image_zero_as_reference(self):
         async def handler(request):
-            self.assertEqual(request.url.params["size"], "1536x2736")
+            self.assertIn(b'name="size"\r\n\r\n1536x2736\r\n', request.content)
             return httpx.Response(200, json={"data": [{"b64_json": encoded_png()}]})
 
         with tempfile.TemporaryDirectory() as temp:

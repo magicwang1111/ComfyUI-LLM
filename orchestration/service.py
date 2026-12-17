@@ -18,7 +18,9 @@ from .runner import deliver
 ROOT = Path(__file__).resolve().parents[1]
 INTERNAL_PATH = '/account-manager/agent-internal'
 LOG = logging.getLogger('agent-service')
-EVENT_KEYS = {'event', 'message', 'tool', 'count', 'input_count', 'output_count', 'size', 'skill', 'image_name', 'returncode'}
+EVENT_KEYS = {'event', 'message', 'tool', 'count', 'input_count', 'output_count', 'size', 'skill', 'image_name', 'returncode',
+              'call_id', 'stage', 'elapsed_ms', 'request_ms', 'http_status', 'download_status',
+              'request_id', 'error_type', 'pending'}
 
 
 class AgentService:

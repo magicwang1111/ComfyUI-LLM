@@ -98,6 +98,30 @@ class ServiceTests(unittest.IsolatedAsyncioTestCase):
                         response = await client.get(f'http://127.0.0.1:{port}')
                         self.assertEqual(response.json()['status'], 'ok')
 
+    async def test_image_failure_details_survive_worker_exit(self):
+        service = service_module.AgentService('http://127.0.0.1:8180', b'secret', None)
+        service.update = AsyncMock(return_value={'state': 'running'})
+        task = {'id': 'failed-edit', 'lease': 'lease', 'job': {'job_dir': 'unused'},
+                'environment': {'COMFY_TASK_TOKEN': 'private'}, 'checkpoint': None}
+
+        async def fail(*args, on_event, **kwargs):
+            on_event(dict(event='tool_error', stage='response', http_status=400, request_id='req-1',
+                          elapsed_ms=200, request_ms=180, message='denied private', headers='unfiltered'))
+            on_event(dict(event='agent_final', message='Image rejected'))
+            raise ValueError('HTTP 400 rejected req-1')
+
+        with patch.object(service_module, 'load_config', return_value={}), \
+                patch.object(service_module, 'resolve_runtime_config', return_value={'timeout': 600}), \
+                patch.object(service_module, 'AgentWorkerClient', return_value=SimpleNamespace(run=fail)):
+            await service.execute(task)
+        saved = service.update.call_args.kwargs
+        self.assertIn('HTTP 400 rejected req-1', saved['error'])
+        error, final = saved['events']
+        self.assertEqual((error['http_status'], error['request_id'], error['request_ms']), (400, 'req-1', 180))
+        self.assertNotIn('private', error['message'])
+        self.assertNotIn('headers', error)
+        self.assertEqual(final['message'], 'Image rejected')
+
     async def test_forbidden_ports_are_rejected_before_any_connection(self):
         for port in range(8180, 8191):
             with self.assertRaisesRegex(ValueError, 'outside'):
