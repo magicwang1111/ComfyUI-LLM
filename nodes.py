@@ -63,6 +63,8 @@ from .bailian import (
     resolve_bailian_config,
     transcribe_video,
 )
+from .gemini_media import stage_gemini_media
+from .models import GEMINI_AGENT_RATES
 from .qwen_media import QWEN_MODELS, stage_media
 from .video_nodes import LLMVideoOutput
 from .skill_prompt_nodes import SkillPromptNode, VideoInfoNode
@@ -336,7 +338,7 @@ def _sanitize_agent_progress(event):
 def _send_agent_progress(unique_id, event):
     payload = _sanitize_agent_progress(event)
     message = str(payload.get("message") or payload.get("event") or "").strip()
-    if message:
+    if message and payload.get("event") != "text":
         event_name = str(payload.get("event") or "status")
         print(f"[ComfyUI-LLM Agent][{event_name}] {message}", flush=True)
     if unique_id is None:
@@ -345,7 +347,11 @@ def _send_agent_progress(unique_id, event):
     try:
         from server import PromptServer
 
-        PromptServer.instance.send_sync(AGENT_PROGRESS_EVENT, payload)
+        if payload.get("event") == "text":
+            if PromptServer.instance.client_id:
+                PromptServer.instance.send_sync(AGENT_PROGRESS_EVENT, payload, PromptServer.instance.client_id)
+        else:
+            PromptServer.instance.send_sync(AGENT_PROGRESS_EVENT, payload)
     except Exception:
         pass
 
@@ -381,7 +387,7 @@ def _workflow_result(task):
 
 class AgentSDKNode(_AgentNodeBase):
     MODELS = AGENT_MODELS
-    QWEN = False
+    AGENT_PROVIDER = "vapeur"
 
     if io is not None:
         @classmethod
@@ -534,6 +540,9 @@ class AgentSDKNode(_AgentNodeBase):
         original_mp4="",
         audio=None,
         video_fps=0,
+        videos=None,
+        original_mp4s=None,
+        audios=None,
     ):
         if not isinstance(prompt, str) or not prompt.strip():
             raise ValueError("prompt is required.")
@@ -543,9 +552,9 @@ class AgentSDKNode(_AgentNodeBase):
             if saved is not None:
                 return _workflow_result(saved)
         config = load_config()
-        if self.QWEN and agent_model not in self.MODELS:
-            raise ValueError("Unsupported Qwen Agent model.")
-        runtime_config = resolve_bailian_config() if self.QWEN else resolve_runtime_config()
+        if self.AGENT_PROVIDER != "vapeur" and agent_model not in self.MODELS:
+            raise ValueError(f"Unsupported {self.AGENT_PROVIDER} Agent model.")
+        runtime_config = resolve_bailian_config() if self.AGENT_PROVIDER == "bailian" else resolve_runtime_config()
         root = resolve_output_dir(output_dir, config)
         artifacts = LocalArtifactStore(root, flat_outputs=True)
         _send_agent_progress(unique_id, {"event": "reset", "message": "任务开始"})
@@ -560,7 +569,9 @@ class AgentSDKNode(_AgentNodeBase):
         )
         dynamic_images = [value for _, value in dynamic_items]
         input_paths = []
-        for dynamic_image in dynamic_images:
+        image_labels = []
+        for label, dynamic_image in dynamic_items:
+            start = len(input_paths)
             input_paths.extend(
                 save_input_images(
                     dynamic_image,
@@ -568,6 +579,8 @@ class AgentSDKNode(_AgentNodeBase):
                     start_index=len(input_paths) + 1,
                 )
             )
+            count = len(input_paths) - start
+            image_labels.extend([label] if count == 1 else [f"{label}[{i}]" for i in range(count)])
         size_reference_path = input_paths[0] if input_paths else None
         input_paths.extend(
             save_input_images(
@@ -617,7 +630,13 @@ class AgentSDKNode(_AgentNodeBase):
             "flat_outputs": True,
             "script_python": sys.executable,
         }
-        if self.QWEN:
+        if self.AGENT_PROVIDER == "gemini":
+            job["agent_provider"] = "gemini"
+            job["image_labels"] = image_labels
+            job["media"] = await asyncio.to_thread(
+                stage_gemini_media, artifacts.inputs_dir, videos, original_mp4s, audios
+            )
+        elif self.AGENT_PROVIDER == "bailian":
             job["agent_provider"] = "bailian"
             job["media"] = await asyncio.to_thread(
                 stage_media, artifacts.inputs_dir, video, original_mp4, audio, video_fps
@@ -703,7 +722,7 @@ class AgentSDKNode(_AgentNodeBase):
 
 class QwenAgentNode(AgentSDKNode):
     MODELS = QWEN_MODELS
-    QWEN = True
+    AGENT_PROVIDER = "bailian"
 
     if io is not None:
         @classmethod
@@ -731,6 +750,38 @@ class QwenAgentNode(AgentSDKNode):
             inputs["required"]["video_fps"] = ("FLOAT", {"default": 0, "min": 0, "max": 15, "step": 0.5})
             inputs["optional"].update(video=("VIDEO",), original_mp4=("STRING", {"forceInput": True}),
                                       audio=("AUDIO",))
+            return inputs
+
+
+class Gemini4AgentNode(AgentSDKNode):
+    AGENT_PROVIDER = "gemini"
+    MODELS = list(GEMINI_AGENT_RATES)
+
+    if io is not None:
+        @classmethod
+        def define_schema(cls):
+            schema = super().define_schema()
+            schema.node_id = schema.display_name = f"{NODE_PREFIX} Gemini 4 Agent"
+            fields = {item.id: item for item in schema.inputs}
+            fields["reference_images"].template.min = 0
+            fields["publish_to_oss"].default = False
+            fields["thinking_level"].default = "high"
+            fields["max_agent_turns"].default = 32
+            fields["max_agent_turns"].max = 100
+            for group, prefix, kind in (("videos", "video", io.Video),
+                                        ("original_mp4s", "original_mp4_", io.String),
+                                        ("audios", "audio", io.Audio)):
+                template = io.Autogrow.TemplatePrefix(kind.Input(prefix), prefix=prefix, min=0, max=100)
+                schema.inputs.append(io.Autogrow.Input(group, template=template, optional=True))
+            return schema
+    else:
+        @classmethod
+        def INPUT_TYPES(cls):
+            inputs = super().INPUT_TYPES()
+            required = inputs["required"]
+            required["publish_to_oss"][1]["default"] = False
+            required["thinking_level"][1]["default"] = "high"
+            required["max_agent_turns"][1].update(default=32, max=100)
             return inputs
 
 
@@ -781,6 +832,7 @@ NODE_CLASS_MAPPINGS = {
     f"{NODE_PREFIX} Bailian ASR": BailianASRNode,
     f"{NODE_PREFIX} Agent SDK": AgentSDKNode,
     f"{NODE_PREFIX} Qwen Agent": QwenAgentNode,
+    f"{NODE_PREFIX} Gemini 4 Agent": Gemini4AgentNode,
     f"{NODE_PREFIX} Agent Task": AgentTaskNode,
     f"{NODE_PREFIX} Video Output": LLMVideoOutput,
     f"{NODE_PREFIX} Skill Prompt": SkillPromptNode,

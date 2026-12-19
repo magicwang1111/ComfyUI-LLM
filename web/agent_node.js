@@ -78,7 +78,7 @@ function removeLegacyOutputs(node) {
 app.registerExtension({
     name: "ComfyUI-LLM.AgentSDK",
     async beforeRegisterNodeDef(nodeType, nodeData) {
-        if (![AGENT_NODE_NAME, "ComfyUI-LLM Qwen Agent"].includes(nodeData.name)) {
+        if (![AGENT_NODE_NAME, "ComfyUI-LLM Gemini 4 Agent", "ComfyUI-LLM Qwen Agent"].includes(nodeData.name)) {
             return;
         }
 

@@ -12,6 +12,8 @@ let extension;
 const calls = [];
 const app = { registerExtension(value) { extension = value; } };
 const api = {
+    addEventListener(name, handler) { this.progress = handler; },
+    removeEventListener(name, handler) { if (handler === this.progress) delete this.progress; },
     apiURL: (path) => path,
     async fetchApi(path) {
         calls.push(path);
@@ -55,6 +57,7 @@ assert.equal(calls.length, 3);
 for (const [name, taskId] of [
     ['ComfyUI-LLM Agent SDK', 'sdk-task'],
     ['ComfyUI-LLM Qwen Agent', 'qwen-task'],
+    ['ComfyUI-LLM Gemini 4 Agent', 'gemini-task'],
 ]) {
     class SDKNode {
         constructor() { this.size = [300, 200]; this.properties = {}; }
@@ -62,11 +65,18 @@ for (const [name, taskId] of [
     }
     await extension.beforeRegisterNodeDef(SDKNode, { name });
     const sdk = new SDKNode();
+    sdk.type = name;
+    sdk.id = 9;
     sdk.onNodeCreated();
+    if (taskId === 'gemini-task') {
+        api.progress({detail: {node_id: '9', event: 'text', message: 'preview'}});
+        assert(sdk.panel.children.find((el) => el.tag === 'pre').textContent.includes('preview'));
+    }
     sdk.onExecuted({ agent_task_id: [taskId] });
     await new Promise(setImmediate);
     assert.equal(sdk.properties.agent_task_id, taskId);
     assert(sdk.panel.children.find((el) => el.tag === 'pre').textContent.includes(`log-${taskId}`));
     sdk.onRemoved();
+    assert.equal(api.progress, undefined);
 }
 console.log('Agent frontend: task isolation, saved binding and result rendering passed');

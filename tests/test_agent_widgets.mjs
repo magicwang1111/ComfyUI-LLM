@@ -11,7 +11,7 @@ vm.runInNewContext(source, {
     console,
 });
 
-for (const type of ["ComfyUI-LLM Agent SDK", "ComfyUI-LLM Qwen Agent"]) {
+for (const type of ["ComfyUI-LLM Agent SDK", "ComfyUI-LLM Gemini 4 Agent", "ComfyUI-LLM Qwen Agent"]) {
     const names = ["prompt", "agent_model", "skill_override", "image_model", "thinking_level",
         "output_dir", "max_agent_turns", "publish_to_oss"];
     const internal = new Set(["output_dir", "input_path", "publish_to_oss"]);

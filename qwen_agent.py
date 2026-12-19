@@ -6,7 +6,7 @@ from openai import AsyncOpenAI
 
 from . import image_tools, llm
 from .agent_runtime import AgentRuntime, TEXT_DELIVERY_SKILLS
-from .segment_nodes import split_segments
+from .segment_nodes import validate_segment_delivery
 from .qwen_media import OMNI, QWEN_MODELS, analyze_media
 
 
@@ -72,9 +72,7 @@ class QwenRuntime(AgentRuntime):
             return result  # execute() reports missing analysis before delivery.
         for attempt in range(2):
             try:
-                _, note = split_segments(result.final_output, 2)
-                if "【剪辑说明】" in lines and not note:
-                    raise ValueError("缺少剪辑说明。")
+                validate_segment_delivery(result.final_output, lines)
                 return result
             except ValueError as exc:
                 if attempt:

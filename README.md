@@ -16,6 +16,7 @@ HTTP errors and failures after connecting do not trigger endpoint switching.
 - `ComfyUI-LLM Qwen 百炼` (direct Alibaba Cloud Model Studio, video input)
 - `ComfyUI-LLM 百炼 ASR 转写` (speech-to-text for a VIDEO)
 - `ComfyUI-LLM Agent Node`
+- `ComfyUI-LLM Gemini 4 Agent` (native Vapeur Gemini tools and indexed media)
 - `ComfyUI-LLM Qwen Agent` (Bailian planner with optional Omni analysis)
 - `ComfyUI-LLM 加载 Skill 提示词`, `视频参数`, `拆分分段提示词`, `拼接分段视频` (short-drama helpers)
 
@@ -300,6 +301,32 @@ The short-drama skills `fashion-drama-video-prompts` (短剧原创剧本) and
 and `skills/短剧复刻/`. Workflows select them explicitly; keyword auto-routing
 does not target them. Both deliver text only, so the Agent node does not
 require an image artifact for them.
+
+### Gemini 4 Agent
+
+[Video analysis](examples/gemini4_agent_video.json) · [Image analysis](examples/gemini4_agent_image.json)
+
+Use the existing `VAPEUR_API_KEY` and Agent runtime. New nodes select `gemini-4-argon`,
+`high` thinking, 32 turns (1–100), and local delivery. The dropdown also offers
+Carbon, Neon, and Hydrogen. Channel availability depends on the key. A 503 leaves
+the selected model unchanged. The worker uses native `generateContent` for tool turns
+and `streamGenerateContent` for direct audio/video analysis.
+
+Connect any combination of dynamic `image0`, `video0`, `original_mp4_0`, and
+`audio0` sockets. Each group grows independently. MP4 paths must be inside ComfyUI
+output. Each audio socket takes one mono or stereo clip. Inline audio and video
+are limited to 64 MiB combined, with a 96 MiB encoded request limit. Upstream
+limits may be lower. Media is sent to Vapeur even when OSS publishing is off.
+
+For example, use `比较 video0 和 original_mp4_0 的运镜，逐字转写 audio0 和 audio1`.
+Automatic mode handles general media analysis directly. Choose a specific Skill for
+production tasks. Multi-step image/video workflows reuse `media-report.txt` and can
+recheck an individual clip. Text skills may resend original media during tool turns.
+Cost estimates include reported thought and tool tokens and exclude image generation.
+
+For distributed scheduling update Account Manager alongside this plugin, then
+restart ComfyUI and the independent Agent service. Existing Qwen and GPT workflows
+keep their original model and turn limits.
 
 ### Qwen Agent
 

@@ -2,6 +2,13 @@ NODE_PREFIX = "ComfyUI-LLM"
 NODE_CATEGORY = NODE_PREFIX
 
 VAPEUR_BASE_URL = "https://api.vapeur.ai"
+# Vapeur public USD rates per million tokens, 2026-12-19. Cached input is 5%.
+GEMINI_AGENT_RATES = {
+    "gemini-4-argon": (4, 20),
+    "gemini-4-carbon": (4, 20),
+    "gemini-4-neon": (3, 15),
+    "gemini-4-hydrogen": (1.5, 7.5),
+}
 THINKING_LEVELS = ["off", "low", "medium", "high"]
 DEFAULT_THINKING_LEVEL = "medium"
 

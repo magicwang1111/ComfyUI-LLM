@@ -1,7 +1,7 @@
 import { app } from "../../../scripts/app.js";
 import { api } from "../../../scripts/api.js";
 
-const NODES = new Set(["ComfyUI-LLM Agent Task", "ComfyUI-LLM Qwen Agent", "ComfyUI-LLM Agent SDK"]);
+const NODES = new Set(["ComfyUI-LLM Agent Task", "ComfyUI-LLM Gemini 4 Agent", "ComfyUI-LLM Qwen Agent", "ComfyUI-LLM Agent SDK"]);
 const BASE = "/llm/agent-tasks";
 const LABELS = {
     staged: "正在保存工作流",
@@ -68,6 +68,19 @@ function installPanel(node) {
     widget.computeSize = (width) => [width, 370];
     widget.serializeValue = () => undefined;
     node.size[0] = Math.max(node.size[0], 620);
+    if (node.type === "ComfyUI-LLM Gemini 4 Agent") {
+        node._geminiProgress = ({ detail }) => {
+            if (String(detail.node_id) !== String(node.id)) return;
+            if (detail.event === "reset") {
+                log.textContent = "";
+                results.replaceChildren();
+            }
+            status.textContent = detail.event === "completed" ? "已完成" : "Agent 执行中";
+            log.textContent = `${log.textContent || ""}${detail.message || ""}\n`.slice(-16000);
+            panel.scrollTop = panel.scrollHeight;
+        };
+        api.addEventListener("comfyui-llm-agent-progress", node._geminiProgress);
+    }
     node._bindAgentTask = (id) => {
         node.properties ||= {};
         node.properties.agent_task_id = id;
@@ -154,6 +167,7 @@ app.registerExtension({
         };
         const removed = nodeType.prototype.onRemoved;
         nodeType.prototype.onRemoved = function () {
+            if (this._geminiProgress) api.removeEventListener("comfyui-llm-agent-progress", this._geminiProgress);
             clearTimeout(this._agentTaskTimer);
             this._agentTaskGeneration = (this._agentTaskGeneration || 0) + 1;
             return removed?.apply(this, arguments);

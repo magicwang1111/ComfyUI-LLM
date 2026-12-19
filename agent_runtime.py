@@ -89,6 +89,7 @@ class RouterOutput(BaseModel):
 
 
 class AgentRuntime:
+    turn_limit = 50
     structured_router = True
     prompt_cache = True
     media = None
@@ -116,7 +117,7 @@ class AgentRuntime:
         self.agent_model = agent_model
         self.image_model = DEFAULT_IMAGE_MODEL if image_model == "auto" else image_model
         self.thinking_level = thinking_level
-        self.max_turns = max(1, min(int(max_turns), 50))
+        self.max_turns = max(1, min(int(max_turns), self.turn_limit))
         self.allowed_paths = [Path(item).resolve() for item in (allowed_paths or [])]
         self.mask_path = Path(mask_path).resolve() if mask_path else None
         self.size_reference_path = (
@@ -134,8 +135,11 @@ class AgentRuntime:
         self.event_callback = event_callback
         self.script_output_paths = set()
         self.client = self._create_client(api_key, timeout)
-        self.model = OpenAIResponsesModel(model=agent_model, openai_client=self.client)
+        self.model = self._create_model()
         self.hooks = ReasoningSummaryHooks(self)
+
+    def _create_model(self):
+        return OpenAIResponsesModel(model=self.agent_model, openai_client=self.client)
 
     def _create_client(self, api_key, timeout):
         return AsyncOpenAI(
@@ -473,6 +477,14 @@ class AgentRuntime:
         )
         return decision
 
+    async def _inspect(self, content):
+        response = await self.client.responses.create(
+            model=self.agent_model, input=[{"role": "user", "content": content}],
+            max_output_tokens=2048, store=False,
+        )
+        self._add_response_usage(response)
+        return str(response.output_text or "").strip()
+
     def _tools(self, skill, input_paths, rules_file=None):
         runtime = self
         inspection_count = 0
@@ -652,19 +664,7 @@ class AgentRuntime:
                 tool="inspect_generated_image",
                 image_name=filename,
             )
-            response = await runtime.client.responses.create(
-                model=runtime.agent_model,
-                input=[
-                    {
-                        "role": "user",
-                        "content": content,
-                    }
-                ],
-                max_output_tokens=2048,
-                store=False,
-            )
-            runtime._add_response_usage(response)
-            inspection_result = str(response.output_text or "").strip()
+            inspection_result = await runtime._inspect(content)
             runtime._record(
                 "inspection_result",
                 f"图片复核结果（{filename}）：\n{inspection_result}",

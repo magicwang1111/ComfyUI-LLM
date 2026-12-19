@@ -40,6 +40,11 @@ async def _run(job):
         runtime_type = qwen.QwenRuntime
         options = {"base_url": runtime_config["base_url"], "media": job.get("media")}
         image_client = qwen.LazyImageClient(job["image_model"])
+    elif provider == "gemini":
+        runtime_config = llm.resolve_runtime_config()
+        runtime_type = _module("gemini_agent").GeminiRuntime
+        options = {"attachments": job.get("media"), "image_labels": job.get("image_labels")}
+        image_client = image_tools.create_image_client(job["image_model"], runtime_config)
     elif provider == "vapeur":
         runtime_config = llm.resolve_runtime_config()
         runtime_type = agent_runtime.AgentRuntime

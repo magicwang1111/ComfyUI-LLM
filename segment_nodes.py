@@ -53,6 +53,12 @@ def split_segments(text, count):
     return segments, note
 
 
+def validate_segment_delivery(text, prompt_lines):
+    _, note = split_segments(text, 2)
+    if "【剪辑说明】" in prompt_lines and not note:
+        raise ValueError("缺少剪辑说明。")
+
+
 def _resolve_video_path(value):
     path = Path(str(value or "").strip())
     if not str(path):

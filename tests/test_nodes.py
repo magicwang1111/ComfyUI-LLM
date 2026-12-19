@@ -212,6 +212,7 @@ class NodeTests(unittest.TestCase):
                 "ComfyUI-LLM Bailian ASR",
                 "ComfyUI-LLM Agent SDK",
                 "ComfyUI-LLM Qwen Agent",
+                "ComfyUI-LLM Gemini 4 Agent",
                 "ComfyUI-LLM Agent Task",
                 "ComfyUI-LLM Video Output",
                 "ComfyUI-LLM Skill Prompt",
