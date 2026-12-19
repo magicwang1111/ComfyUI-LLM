@@ -1,5 +1,6 @@
 import asyncio
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -374,7 +375,8 @@ def _agent_workflow():
 
 def _workflow_result(task):
     if task['state'] in {'failed', 'cancelled', 'recovery_required'}:
-        raise ValueError(task.get('error') or f"Agent 任务状态：{task['state']}；未重新提交生成。")
+        message = re.sub(r"^(?:ValueError:\s*)+", "", task.get("error") or "")
+        raise ValueError(message or f"Agent 任务状态：{task['state']}；未重新提交生成。")
     if task['state'] != 'completed':
         return _PendingAgent(task['id'])
     result = task['result']
@@ -766,6 +768,7 @@ class Gemini4AgentNode(AgentSDKNode):
             fields["reference_images"].template.min = 0
             fields["publish_to_oss"].default = False
             fields["thinking_level"].default = "high"
+            fields["agent_model"].tooltip = "模型可用性取决于 Vapeur 账号分组。若提示无可用渠道，可手动改选 Argon 或 Hydrogen。"
             fields["max_agent_turns"].default = 32
             fields["max_agent_turns"].max = 100
             for group, prefix, kind in (("videos", "video", io.Video),

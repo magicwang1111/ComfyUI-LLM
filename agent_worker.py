@@ -110,8 +110,9 @@ def main():
         job = json.loads(request_path.read_text(encoding="utf-8"))
         result = asyncio.run(_run(job))
     except Exception as exc:
-        _emit({"event": "error", "message": f"{type(exc).__name__}: {str(exc)[:1000]}"})
-        result = {"error": f"{type(exc).__name__}: {str(exc)[:4000]}"}
+        message = str(exc) if type(exc) is ValueError and str(exc) else f"{type(exc).__name__}: {exc}"
+        _emit({"event": "error", "message": message[:1000]})
+        result = {"error": message[:4000]}
     result_path.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
 
 

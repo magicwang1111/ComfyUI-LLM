@@ -21,6 +21,7 @@ function installPanel(node) {
     const panel = document.createElement("div");
     panel.style.cssText = "padding:8px;background:#171717;color:#ddd;height:350px;overflow:auto;box-sizing:border-box";
     const status = document.createElement("div");
+    status.style.cssText = "white-space:pre-wrap;overflow-wrap:anywhere";
     status.textContent = "运行工作流以提交独立 Agent 任务";
     const log = document.createElement("pre");
     log.style.cssText = "white-space:pre-wrap;font:13px/1.6 monospace";
@@ -75,7 +76,7 @@ function installPanel(node) {
                 log.textContent = "";
                 results.replaceChildren();
             }
-            status.textContent = detail.event === "completed" ? "已完成" : "Agent 执行中";
+            status.textContent = detail.event === "error" ? "执行失败" : detail.event === "completed" ? "已完成" : "Agent 执行中";
             log.textContent = `${log.textContent || ""}${detail.message || ""}\n`.slice(-16000);
             panel.scrollTop = panel.scrollHeight;
         };
@@ -98,13 +99,17 @@ function installPanel(node) {
                 const task = await request(`${BASE}/${encodeURIComponent(id)}?after=${after}`);
                 if (generation !== node._agentTaskGeneration) return;
                 const children = task.children.map((child) => `${child.prompt_id.slice(0, 8)}：${child.state}`).join("；");
-                status.textContent = `${LABELS[task.state] || task.state}${children ? ` · 视频 ${children}` : ""}${task.error ? ` · ${task.error}` : ""}`;
+                const error = (task.error || "").replace(/^(?:ValueError:\s*)+/, "");
+                const label = task.state === "recovery_required" && task.recoverable === false && error
+                    ? "执行失败" : LABELS[task.state] || task.state;
+                status.textContent = `${label}${children ? ` · 视频 ${children}` : ""}${error ? ` · ${error}` : ""}`;
                 for (const event of task.events || []) {
                     if (event.seq <= after) continue;
                     after = event.seq;
                     lines.push(event.message || event.event || "");
                 }
-                log.textContent = lines.slice(-150).join("\n");
+                const visible = error && lines.at(-1) === error ? lines.slice(0, -1) : lines;
+                log.textContent = visible.slice(-150).join("\n");
                 const childrenActive = task.children.some((child) => ["queued", "running"].includes(child.state));
                 cancel.disabled = TERMINAL.has(task.state) && !childrenActive;
                 recover.hidden = !task.recoverable;

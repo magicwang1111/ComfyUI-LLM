@@ -10,7 +10,7 @@ from openai.types.responses import ResponseFunctionToolCall, ResponseOutputMessa
 from .agent_runtime import AgentRuntime, TEXT_DELIVERY_SKILLS, wants_text_only
 from .api_client import VapeurAsyncClient
 from .gemini_media import media_parts
-from .image_call import clean
+from .image_call import clean, response_id
 from .image_tools import image_data_url
 from .llm import _error_message, _request_bytes
 from .models import GEMINI_AGENT_RATES, VAPEUR_BASE_URL
@@ -168,6 +168,31 @@ class GeminiRuntime(AgentRuntime):
     def usage_summary(self):
         return dict(self.usage, provider="gemini", model=self.agent_model, currency="USD")
 
+    def _raise_api_error(self, response, data, detail):
+        key = self.client.headers["x-goog-api-key"]
+        detail = clean(detail, key)
+        error = data.get("error", data)
+        code = str(error.get("code") or error.get("type") or "").lower() if isinstance(error, dict) else ""
+        if code == "no_available_channel" or "no available channel" in detail.lower().replace("_", " "):
+            reason = "当前账号分组暂无可用渠道"
+            code = "no_available_channel"
+        elif code in {"model_not_found", "unsupported_model", "model_not_supported"}:
+            reason = "当前接口不支持此模型或账号尚未开通"
+        else:
+            prefix = f"HTTP {response.status_code}" if response.is_error else "API 错误"
+            raise ValueError(f"{self.agent_model} {prefix}: {detail}")
+
+        alternatives = [m for m in ("gemini-4-argon", "gemini-4-hydrogen") if m != self.agent_model]
+        hint = " 或 ".join(alternatives)
+        request_id = clean(response_id(response.headers, data, detail), key)
+        status = f"HTTP {response.status_code} · " if response.is_error else ""
+        reference = f" · 请求编号 {request_id}" if request_id else ""
+        raise ValueError(
+            f"{self.agent_model} 暂不可用，{reason}。\n"
+            f"请在 agent_model 中改选 {hint} 后运行，或联系供应商确认模型权限。\n"
+            f"{status}{code}{reference}"
+        )
+
     async def request(self, system, contents, limit, tools=(), *, stream=False):
         payload = {"contents": contents, "generationConfig": {
             "maxOutputTokens": limit, "thinkingConfig": {"thinkingLevel": self.thinking_level},
@@ -184,13 +209,18 @@ class GeminiRuntime(AgentRuntime):
         async with self.client.stream("POST", path, content=body, headers={"Content-Type": "application/json"}) as res:
             if res.is_error:
                 await res.aread()
-                detail = clean(_error_message(res), self.client.headers["x-goog-api-key"])
-                raise ValueError(f"{self.agent_model} HTTP {res.status_code}: {detail}")
+                try:
+                    data = res.json()
+                except ValueError:
+                    data = {}
+                self._raise_api_error(res, data if isinstance(data, dict) else {}, _error_message(res))
             if stream:
                 candidate, metadata = await self._read_stream(res)
             else:
                 await res.aread()
                 data = res.json()
+                if data.get("error"):
+                    self._raise_api_error(res, data, _error_message(res))
                 candidate = (data.get("candidates") or [{}])[0]
                 metadata = data.get("usageMetadata", {})
         usage = self._count(metadata)
@@ -213,6 +243,8 @@ class GeminiRuntime(AgentRuntime):
             if not raw:
                 continue
             data = json.loads(raw)
+            if data.get("error"):
+                self._raise_api_error(response, data, str(data["error"]))
             metadata = data.get("usageMetadata") or metadata
             for candidate in data.get("candidates", []):
                 reason = candidate.get("finishReason") or reason

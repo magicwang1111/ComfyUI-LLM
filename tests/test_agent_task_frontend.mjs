@@ -76,6 +76,19 @@ for (const [name, taskId] of [
     await new Promise(setImmediate);
     assert.equal(sdk.properties.agent_task_id, taskId);
     assert(sdk.panel.children.find((el) => el.tag === 'pre').textContent.includes(`log-${taskId}`));
+    if (taskId === 'gemini-task') {
+        api.progress({detail: {node_id: '9', event: 'error', message: 'model unavailable'}});
+        assert.equal(sdk.panel.children[0].textContent, '执行失败');
+        const message = 'gemini-4-neon 暂不可用，当前账号分组暂无可用渠道。\nHTTP 503 · 请求编号 abc12345';
+        api.fetchApi = async () => ({ ok: true, async json() { return {
+            state: 'recovery_required', recoverable: false, error: `ValueError: ${message}`,
+            children: [], events: [{seq: 1, message}],
+        }; } });
+        sdk._bindAgentTask('failed-task');
+        await new Promise(setImmediate);
+        assert.equal(sdk.panel.children[0].textContent, `执行失败 · ${message}`);
+        assert.equal(sdk.panel.children.find((el) => el.tag === 'pre').textContent, '');
+    }
     sdk.onRemoved();
     assert.equal(api.progress, undefined);
 }

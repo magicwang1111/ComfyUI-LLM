@@ -106,6 +106,49 @@ class GeminiAgentTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual([p['text'] for p in parts if 'text' in p], ['image2 (tool index 1)','audio0','audio1','比较音轨'])
         self.assertEqual(self.runtime.usage_summary()['request_count'], 1)
 
+    async def test_missing_channel_guides_user_without_changing_model(self):
+        self.runtime.agent_model = "gemini-4-neon"
+        error = {"code": "no_available_channel", "message": (
+            "No available channel for model gemini-4-neon under group Direct (distributor) "
+            "(request id: 20261219052812431910282A7ZI3b8t) test-key")}
+        self.answers = [httpx.Response(503, json={"error": error})]
+        with self.assertRaises(ValueError) as caught:
+            await self.runtime.request("", [], 128, stream=True)
+        message = str(caught.exception)
+        for expected in ("gemini-4-neon 暂不可用", "暂无可用渠道", "agent_model", "gemini-4-argon",
+                         "gemini-4-hydrogen", "HTTP 503", "no_available_channel", "20261219052812431910282A7ZI3b8t"):
+            self.assertIn(expected, message)
+        self.assertNotIn("test-key", message)
+        self.assertNotIn("distributor", message)
+        self.assertEqual(len(self.requests), 1)
+        self.assertEqual(self.runtime.agent_model, "gemini-4-neon")
+        with self.assertRaises(ValueError) as restored:
+            nodes._workflow_result({"state": "recovery_required", "error": "ValueError: ValueError: " + message})
+        self.assertEqual(str(restored.exception), message)
+
+    async def test_unsupported_model_and_stream_error_keep_request_id(self):
+        self.runtime.agent_model = "gemini-4-carbon"
+        self.answers = [httpx.Response(404, headers={"x-request-id": "req-carbon"},
+                                       json={"error": {"code": "model_not_found", "message": "test-key"}}),
+                        httpx.Response(200, text='data: {"error":{"code":"no_available_channel","request_id":"sse-1234"}}\n\n')]
+        for stream, reason, request_id in [(False, "不支持此模型", "req-carbon"), (True, "暂无可用渠道", "sse-1234")]:
+            with self.assertRaises(ValueError) as caught:
+                await self.runtime.request("", [], 128, stream=stream)
+            self.assertIn(reason, str(caught.exception))
+            self.assertIn(request_id, str(caught.exception))
+            self.assertNotIn("test-key", str(caught.exception))
+        self.assertEqual(len(self.requests), 2)
+
+    async def test_ordinary_outage_and_quota_do_not_suggest_switching(self):
+        self.answers = [httpx.Response(503, text="Gateway unavailable test-key"),
+                        httpx.Response(429, json={"error": {"code": "quota_exceeded"}})]
+        for reason in ("Gateway unavailable", "quota_exceeded"):
+            with self.assertRaisesRegex(ValueError, reason) as caught:
+                await self.runtime.request("", [], 128)
+            self.assertNotIn("test-key", str(caught.exception))
+            self.assertNotIn("改选", str(caught.exception))
+        self.assertEqual(len(self.requests), 2)
+
     async def test_failures_not_replayed_or_delivered(self):
         self.answers = [httpx.Response(503, json={'error':{'message':'no available channel test-key'}}),
                         response({'text':'partial'}, reason='MAX_TOKENS')]
