@@ -4,10 +4,15 @@ from pathlib import Path
 from ..artifact_store import ArtifactRecord, LocalArtifactStore, publish_records
 from ..fashion_delivery import record_outputs
 from ..llm import format_cost_estimate
+from ..skills_runtime import TEXT_DELIVERY_SKILLS, require_text, wants_text_only
 
 
 async def deliver(job, result, config):
     """Delivery can be retried using a saved worker result without running the Agent again."""
+    # Saved worker results can predate the runtime delivery check.
+    skill = result['route'].get('skill_name') or job.get('skill_override')
+    if skill in TEXT_DELIVERY_SKILLS or wants_text_only(job.get('prompt')):
+        require_text(result.get('text'), skill)
     artifacts = LocalArtifactStore(job['output_root'], job_id=job['job_id'],
                                    job_dir=job['job_dir'], flat_outputs=True)
     artifacts.records = [ArtifactRecord(**item) for item in result.get('artifacts', [])]

@@ -33,31 +33,10 @@ from .image_tools import (
     save_generated_images,
 )
 from .llm import estimate_gpt_cost
-from .skills_runtime import RouteDecision, route_with_rules
+from .skills_runtime import TEXT_DELIVERY_SKILLS, RouteDecision, require_text, route_with_rules, wants_text_only
 
 
 set_tracing_disabled(True)
-
-
-TEXT_ONLY_MARKERS = (
-    "只输出文案",
-    "只输出文字",
-    "只要文案",
-    "纯文字",
-    "不要生成图片",
-    "不生成图片",
-    "text only",
-    "text-only",
-)
-
-
-# Skills whose deliverable is always text (a video prompt), so no image artifact is required.
-TEXT_DELIVERY_SKILLS = frozenset({"fashion-drama-video-prompts", "video-to-prompt"})
-
-
-def wants_text_only(prompt):
-    normalized = str(prompt or "").strip().lower()
-    return any(marker in normalized for marker in TEXT_ONLY_MARKERS)
 
 
 class ReasoningSummaryHooks(RunHooksBase):
@@ -941,6 +920,8 @@ Use run_skill_script only for scripts explicitly shipped under this skill's scri
             self._record('agent_final', explanation)
         if self.media and not self.media_result:
             raise ValueError("主模型未调用 analyze_video，已停止交付以避免遗漏参考素材。")
+        if text_only:
+            require_text(result.final_output, skill.name)
         image_outputs = [
             item
             for item in self.artifact_store.records

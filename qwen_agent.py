@@ -2,11 +2,12 @@
 import asyncio
 import math
 
-from agents import ModelSettings, function_tool
+from agents import ModelSettings, OpenAIResponsesModel, function_tool
 from openai import AsyncOpenAI
 
 from . import image_tools, llm
-from .agent_runtime import AgentRuntime, TEXT_DELIVERY_SKILLS
+from .agent_runtime import AgentRuntime
+from .skills_runtime import TEXT_DELIVERY_SKILLS, require_text
 from .segment_nodes import validate_segment_delivery
 from .qwen_media import OMNI, QWEN_MODELS, analyze_media, review_clip
 from .skill_prompt_nodes import probe_video_file
@@ -35,6 +36,19 @@ class LazyImageClient:
             await self.client.close()
 
 
+class QwenResponsesModel(OpenAIResponsesModel):
+    # Agents SDK 0.17 drops the top-level termination details in ModelResponse.
+    # Keep only the status and reason for the last turn of this job.
+    status = None
+    incomplete_reason = None
+
+    async def _fetch_response(self, *args, **kwargs):
+        response = await super()._fetch_response(*args, **kwargs)
+        self.status = getattr(response, "status", None)
+        self.incomplete_reason = getattr(getattr(response, "incomplete_details", None), "reason", None)
+        return response
+
+
 class QwenRuntime(AgentRuntime):
     structured_router = False
     prompt_cache = False
@@ -53,6 +67,9 @@ class QwenRuntime(AgentRuntime):
     def _create_client(self, api_key, timeout):
         return AsyncOpenAI(api_key=api_key, base_url=self.base_url, timeout=float(timeout))
 
+    def _create_model(self):
+        return QwenResponsesModel(model=self.agent_model, openai_client=self.client)
+
     def _settings(self, max_tokens=8192, tool_choice=None):
         effort = self.thinking_level
         if self.agent_model == "qwen4-max" and effort == "medium":
@@ -62,34 +79,56 @@ class QwenRuntime(AgentRuntime):
         )
 
     async def _run_skill(self, skill, prompt, agent, items, **options):
-        headers = ("【第1段提示词】", "【第2段提示词】")
-        lines = {line.strip() for line in prompt.splitlines()}
-        segmented = skill.name in TEXT_DELIVERY_SKILLS and lines.issuperset(headers)
-        if not segmented:
+        if skill.name not in TEXT_DELIVERY_SKILLS:
             return await super()._run_skill(skill, prompt, agent, items, **options)
 
-        # Bailian counts reasoning against the same output limit as the script.
-        agent.model_settings.max_tokens = 32768
+        lines = {line.strip() for line in prompt.splitlines()}
+        segmented = {"【第1段提示词】", "【第2段提示词】"} <= lines
+        # The reasoning and deliverable share the same per-turn budget.
+        if segmented or skill.name == "video-to-prompt":
+            agent.model_settings.max_tokens = 32768
         result = await super()._run_skill(skill, prompt, agent, items, **options)
         if self.media and not self.media_result:
             return result  # execute() reports missing analysis before delivery.
         for attempt in range(2):
+            responses = getattr(result, "raw_responses", None)
+            last = responses[-1] if responses else None
+            output = getattr(last, "output", ())
+            reason = self.model.incomplete_reason
+            if self.model.status in {"failed", "cancelled"}:
+                raise ValueError(f"千问请求未成功（{self.model.status}），已停止下游执行。")
+            if reason == "content_filter" or any(
+                getattr(part, "type", None) == "refusal" for item in output
+                for part in getattr(item, "content", None) or ()
+            ):
+                raise ValueError("千问拒绝了本次文本请求，已停止下游执行。")
+            tokens = getattr(getattr(last, "usage", None), "output_tokens", 0)
             try:
-                validate_segment_delivery(result.final_output, lines)
+                if self.model.status == "incomplete" or any(
+                    getattr(item, "status", None) == "incomplete" for item in output
+                ):
+                    raise ValueError("模型标记输出未完成。")
+                require_text(result.final_output, skill.name)
+                if segmented:
+                    validate_segment_delivery(result.final_output, lines)
                 return result
             except ValueError as exc:
+                detail = (f"状态 {self.model.status or 'unknown'}，原因 {reason or 'unknown'}，"
+                          f"本轮输出 {tokens} Token，上限 {agent.model_settings.max_tokens}")
                 if attempt:
-                    raise ValueError(f"千问重写后仍未交付完整双段提示词：{exc}") from exc
-                self._record("status", "双段提示词不完整，复用已有分析重写一次。")
-                history = result.to_input_list()
-                history.append({"role": "user", "content": (
-                    f"上次交付不完整（{exc}）。复用已有素材分析，无需再次调用工具。"
+                    raise ValueError(f"千问重写后仍未交付完整正文（{detail}）：{exc}") from exc
+                self._record("status", f"千问正文缺失或不完整（{detail}），复用已有分析重写一次。")
+                history = [item for item in result.to_input_list() if item.get("type") != "reasoning"]
+                instruction = (
                     "从第一段开始重新输出完整两段和剪辑说明，三个标记各独占一行。"
-                    "精简描述，保留每段的完整时间轴和对白，不要输出总结。"
-                )})
-                result = await super()._run_skill(
-                    skill, prompt, agent.clone(tools=[]), history, **dict(options, max_turns=1)
+                    if segmented else "按原始要求从头输出完整正文，保留要求的时间轴与对白。"
                 )
+                history.append({"role": "user", "content": (
+                    "上次交付不完整。复用已有素材分析，无需再次调用工具。"
+                    f"{instruction}不要输出总结。"
+                )})
+                agent = agent.clone(tools=[], model_settings=self._settings(max_tokens=32768))
+                result = await super()._run_skill(skill, prompt, agent, history, **dict(options, max_turns=1))
 
     def _add_response_usage(self, response):
         usage = getattr(response, "usage", None)

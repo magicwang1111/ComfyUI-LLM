@@ -59,6 +59,91 @@ class QwenAgentTests(unittest.IsolatedAsyncioTestCase):
                 await self.runtime.execute("【第1段提示词】\n【第2段提示词】\n【剪辑说明】", decision, [])
             self.assertEqual(run.await_count, 2)
 
+    async def test_sdk_reasoning_only_response_then_text(self):
+        from openai.types.responses import Response, ResponseOutputMessage, ResponseOutputText
+
+        self.runtime.media_result = "report"
+        decision = SimpleNamespace(skill_name=self.skill.name, mode="auto")
+        first = Response.model_validate({
+            "id": "resp_1", "model": "qwen3.8-max", "object": "response", "created_at": 1,
+            "status": "incomplete", "incomplete_details": {"reason": "max_output_tokens"},
+            "output": [{"type": "reasoning", "id": "rs_1", "summary": []}],
+            "parallel_tool_calls": True, "tool_choice": "auto", "tools": [],
+        })
+        second = first.model_copy(update={"status": "completed", "incomplete_details": None, "id": "resp_2"})
+        second.output = [ResponseOutputMessage(id="msg_1", role="assistant", type="message", status="completed",
+                         content=[ResponseOutputText(annotations=[], text="完整分镜", type="output_text")])]
+        with patch.object(self.runtime.client.responses, "create", AsyncMock(side_effect=[first, second])) as create:
+            self.assertEqual(await self.runtime.execute("单段", decision, []), "完整分镜")
+        self.assertEqual(create.await_count, 2)
+        self.assertEqual(create.await_args.kwargs["max_output_tokens"], 32768)
+        self.assertEqual(self.runtime.usage_summary()["request_count"], 2)
+        self.assertTrue(any("max_output_tokens" in e.get("message", "") for e in self.runtime.events))
+
+    async def test_sdk_content_filter_does_not_trigger_rewrite(self):
+        from openai.types.responses import Response
+
+        self.runtime.media_result = "report"
+        decision = SimpleNamespace(skill_name=self.skill.name, mode="auto")
+        blocked = Response.model_validate({
+            "id": "resp_1", "model": "qwen3.8-max", "object": "response", "created_at": 1,
+            "status": "incomplete", "incomplete_details": {"reason": "content_filter"},
+            "output": [], "parallel_tool_calls": True, "tool_choice": "auto", "tools": [],
+        })
+        with patch.object(self.runtime.client.responses, "create", AsyncMock(return_value=blocked)) as create:
+            with self.assertRaisesRegex(ValueError, "拒绝"):
+                await self.runtime.execute("单段", decision, [])
+        create.assert_awaited_once()
+
+    async def test_video_prompt_rewrites_empty_text_once_without_repeating_analysis(self):
+        self.runtime.media_result = "analysis"
+        decision = SimpleNamespace(skill_name=self.skill.name, mode="auto")
+        history = [{"type": "reasoning"}, {"type": "function_call_output", "output": "analysis"}]
+        empty = SimpleNamespace(final_output="", to_input_list=lambda: history, raw_responses=[
+            SimpleNamespace(output=[], usage=SimpleNamespace(output_tokens=8192))])
+        complete = SimpleNamespace(final_output="0-45秒，完整分镜。")
+        with patch.object(import_module("agent_runtime").Runner, "run",
+                          AsyncMock(side_effect=[empty, complete])) as run:
+            self.assertEqual(await self.runtime.execute("只输出一段完整提示词", decision, []), complete.final_output)
+        first, retry = run.await_args_list
+        self.assertEqual(first.args[0].model_settings.max_tokens, 32768)
+        self.assertEqual(retry.args[0].tools, [])
+        self.assertEqual(retry.kwargs["max_turns"], 1)
+        self.assertEqual(retry.args[1][:-1], history[1:])
+        self.assertNotIn("两段", retry.args[1][-1]["content"])
+        self.assertTrue(any("8192" in e.get("message", "") for e in self.runtime.events))
+
+    async def test_empty_or_incomplete_rewrite_never_completes(self):
+        self.runtime.media_result = "analysis"
+        decision = SimpleNamespace(skill_name=self.skill.name, mode="auto")
+        for text in (None, " \n\t", "\u200b", "被截断的内容"):
+            item = SimpleNamespace(status="incomplete" if text == "被截断的内容" else "completed")
+            partial = SimpleNamespace(final_output=text, to_input_list=list,
+                                      raw_responses=[SimpleNamespace(output=[item])])
+            with patch.object(import_module("agent_runtime").Runner, "run", AsyncMock(return_value=partial)) as run:
+                with self.assertRaisesRegex(ValueError, "重写后仍未交付"):
+                    await self.runtime.execute("单段", decision, [])
+                self.assertEqual(run.await_count, 2)
+        self.assertNotIn("completed", [e["event"] for e in self.runtime.events])
+
+    async def test_no_retry_on_refusal(self):
+        self.runtime.media_result = "analysis"
+        decision = SimpleNamespace(skill_name=self.skill.name, mode="auto")
+        item = SimpleNamespace(content=[SimpleNamespace(type="refusal")])
+        refusal = SimpleNamespace(final_output="", raw_responses=[SimpleNamespace(output=[item])])
+        with patch.object(import_module("agent_runtime").Runner, "run", AsyncMock(return_value=refusal)) as run:
+            with self.assertRaisesRegex(ValueError, "拒绝"):
+                await self.runtime.execute("单段", decision, [])
+            run.assert_awaited_once()
+
+    async def test_text_guard_runs_before_completed_event_even_without_qwen_rewrite(self):
+        self.runtime.media_result = "analysis"
+        decision = SimpleNamespace(skill_name=self.skill.name, mode="auto")
+        with patch.object(self.runtime, "_run_skill", AsyncMock(return_value=SimpleNamespace(final_output=None))):
+            with self.assertRaisesRegex(ValueError, "正文"):
+                await self.runtime.execute("单段", decision, [])
+        self.assertNotIn("completed", [e["event"] for e in self.runtime.events])
+
     def test_schema(self):
         schema = nodes.QwenAgentNode.INPUT_TYPES()
         self.assertEqual(schema["required"]["agent_model"][1]["default"], "qwen4-max")

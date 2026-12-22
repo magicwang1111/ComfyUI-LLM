@@ -128,6 +128,20 @@ class ServiceTests(unittest.IsolatedAsyncioTestCase):
                 await service_module.serve(SimpleNamespace(port=port))
         self.assertEqual(service_module.parser().parse_args([]).port, 8195)
 
+    async def test_empty_saved_text_cannot_be_delivered_or_rebilled(self):
+        service = service_module.AgentService('http://127.0.0.1:8180', b'secret', None)
+        service.update = AsyncMock()
+        task = {'id': 'one', 'lease': 'lease', 'job': {'prompt': '45s'},
+                'environment': {'COMFY_TASK_TOKEN': 'private'},
+                'checkpoint': {'text': '  ', 'route': {'skill_name': 'video-to-prompt'}}}
+        with patch.object(service_module, 'load_config', return_value={}), \
+                patch.object(service_module, 'resolve_runtime_config', return_value={'timeout': 600}), \
+                patch.object(service_module, 'AgentWorkerClient') as worker:
+            await service.execute(task)
+        worker.assert_not_called()
+        self.assertEqual(service.update.call_args.kwargs['state'], 'recovery_required')
+        self.assertIn('正文', service.update.call_args.kwargs['error'])
+
     async def test_delivery_restart_does_not_invoke_worker(self):
         service = service_module.AgentService('http://127.0.0.1:8180', b'secret', None)
         service.update = AsyncMock(return_value={'state': 'completed'})

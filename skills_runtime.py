@@ -7,6 +7,32 @@ ROOT_DIR = Path(__file__).resolve().parent
 SKILLS_DIR = ROOT_DIR / "skills"
 
 
+TEXT_ONLY_MARKERS = (
+    "只输出文案",
+    "只输出文字",
+    "只要文案",
+    "纯文字",
+    "不要生成图片",
+    "不生成图片",
+    "text only",
+    "text-only",
+)
+
+
+# Skills whose deliverable is always text (a video prompt), so no image artifact is required.
+TEXT_DELIVERY_SKILLS = frozenset({"fashion-drama-video-prompts", "video-to-prompt"})
+
+
+def wants_text_only(prompt):
+    normalized = str(prompt or "").strip().lower()
+    return any(marker in normalized for marker in TEXT_ONLY_MARKERS)
+
+
+def require_text(text, skill_name):
+    if not isinstance(text, str) or not re.search(r"[^\s\u200b\ufeff]", text):
+        raise ValueError(f"Skill {skill_name} 未交付有效正文，已停止下游执行。")
+
+
 @dataclass(frozen=True)
 class SkillDefinition:
     name: str
