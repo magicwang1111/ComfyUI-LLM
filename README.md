@@ -345,6 +345,10 @@ editing need separate Vapeur credentials.
   `prompt`. Connect one mono or stereo `audio` clip for a separate recording.
 - With media attached the planner calls `analyze_video`. The worker sends
   the clip to `qwen3.8-omni-flash` and reuses the report for that job.
+  For 短剧复刻 with video, the planner can use `review_video` for up to two
+  additional billable Omni calls per job. Each uses FFmpeg on the worker to
+  extract up to 15 seconds of the original video and embedded audio. Identical
+  ranges and questions reuse the result. Separate audio is only analyzed in the initial pass.
   If the planner skips analysis the worker stops delivery. Allow at least
   two turns for a tool call and the answer. The default is 12.
 - For text or images alone, including a prior LLM node's report connected

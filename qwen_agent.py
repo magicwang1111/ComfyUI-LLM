@@ -1,5 +1,6 @@
 """Bailian model adapter for the local Agents SDK worker."""
 import asyncio
+import math
 
 from agents import ModelSettings, function_tool
 from openai import AsyncOpenAI
@@ -7,7 +8,8 @@ from openai import AsyncOpenAI
 from . import image_tools, llm
 from .agent_runtime import AgentRuntime, TEXT_DELIVERY_SKILLS
 from .segment_nodes import validate_segment_delivery
-from .qwen_media import OMNI, QWEN_MODELS, analyze_media
+from .qwen_media import OMNI, QWEN_MODELS, analyze_media, review_clip
+from .skill_prompt_nodes import probe_video_file
 
 
 class LazyImageClient:
@@ -43,6 +45,7 @@ class QwenRuntime(AgentRuntime):
         self.base_url = base_url.rstrip("/") + "/compatible-mode/v1"
         self.media = media or {}
         self.media_result = None
+        self.video_reviews = {}
         self.media_lock = asyncio.Lock()
         self.by_model = {}
         super().__init__(**kwargs)
@@ -101,6 +104,15 @@ class QwenRuntime(AgentRuntime):
             stats[key] = stats.get(key, 0) + (value or 0)
             self.usage[key] += value or 0
 
+    def _count_omni(self, usage):
+        details = usage.get("prompt_tokens_details") or {}
+        self._count(OMNI, usage.get("prompt_tokens"), usage.get("completion_tokens"),
+                    details.get("cached_tokens"))
+        stats = self.by_model[OMNI]
+        for key in ("audio_tokens", "video_tokens", "text_tokens"):
+            if key in details:
+                stats[key] = stats.get(key, 0) + (details[key] or 0)
+
     def usage_summary(self):
         result = dict(self.usage)
         result.pop("estimated_cost_usd")
@@ -123,16 +135,43 @@ class QwenRuntime(AgentRuntime):
                 if self.media_result is None:
                     self._record("tool_start", "Omni 正在分析参考素材…", tool="analyze_video")
                     text, usage = await analyze_media(self.artifact_store.inputs_dir, self.media, focus)
-                    details = usage.get("prompt_tokens_details") or {}
-                    self._count(OMNI, usage.get("prompt_tokens"), usage.get("completion_tokens"),
-                                details.get("cached_tokens"))
-                    for key in ("audio_tokens", "video_tokens", "text_tokens"):
-                        if key in details:
-                            self.by_model[OMNI][key] = details[key]
+                    self._count_omni(usage)
                     self.media_result = text
                     self._record("tool_end", "Omni 素材分析完成", tool="analyze_video")
                 return self.media_result
 
+        async def review_video(start: float, end: float, focus: str) -> str:
+            """After analyze_video, recheck an unresolved detail in the source video and its embedded sound.
+
+            Use original seconds, at most 15 seconds per excerpt and two paid reviews per job.
+            Combine questions about the same excerpt. Skip if the first report is sufficient.
+            """
+            focus = " ".join(focus.split())
+            if not focus or not (math.isfinite(start) and math.isfinite(end) and 0 <= start < end <= start + 15):
+                return "请指定明确问题和原片起止秒数，每段不超过 15 秒。"
+            key = (start, end, focus)
+            async with self.media_lock:
+                if not self.media_result:
+                    return "请先调用 analyze_video 分析完整素材。"
+                if key in self.video_reviews:
+                    return self.video_reviews[key]
+                if len(self.video_reviews) >= 2:
+                    return "复查次数已用完，请保留未核实标记，不要猜测。"
+                directory = self.artifact_store.inputs_dir
+                info = await asyncio.to_thread(probe_video_file, directory / "input.mp4")
+                if end > info["duration"]:
+                    return f"超出原片时长 {info['duration']} 秒，请调整时间范围。"
+                self._record("tool_start", f"Omni 复查原片 {start:g}–{end:g} 秒", tool="review_video")
+                self.video_reviews[key] = "复查未完成，不能视为已核实。"
+                text, usage = await review_clip(directory, self.media, start, end, focus)
+                if usage is not None:
+                    self._count_omni(usage)
+                self.video_reviews[key] = text
+                self._record("tool_end", "片段复查结束" if usage is not None else text, tool="review_video")
+                return text
+
+        if skill.name == "video-to-prompt" and self.media.get("video"):
+            tools.append(function_tool(review_video, failure_error_function=None))
         for tool in tools:
             if tool.name not in {"list_input_files", "read_skill_resource", "view_image"}:
                 tool.is_enabled = lambda ctx, agent: self.media_result is not None

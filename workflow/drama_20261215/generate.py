@@ -100,13 +100,13 @@ def assets(g, images, voices):
     return refs
 
 
-def build(remix, seed, count):
+def build(remix, seed, count, date="20261215"):
     g = Graph()
     seconds = 30 if seed else 45
     total = seconds * count
     engine = "Seedance2.5" if seed else "HappyWan"
     entry = "一键拍同款" if remix else "一句话成片"
-    name = f"20261215_{entry}_Qwen_{engine}_{total}s"
+    name = f"{date}_{entry}_Qwen_{engine}_{total}s"
     images = []
     for i, (label, filename) in enumerate(zip(ROLES, IMAGES)):
         images.append(g.node("LoadImage", f"图{i+1}  ·  {label}", ((i%2)*320, (i//2)*420),
@@ -122,15 +122,20 @@ def build(remix, seed, count):
         g.link(audio, trim, "audio")
         voices.append(trim)
     g.group("02   角色声音  ·  每段共用同一人声", [-25, 1300, 660, 535], "#8b6342")
-    story = ("参考视频的叙事节奏与镜头调度，另写一条双人穿搭短剧，按目标时长重排，角色和穿搭以六张图为准。"
+    story = ("按短剧复刻 Skill 逐镜还原本次参考片。仅按素材说明替换人物、穿搭和音色，按目标时长调整节奏。保留原剧情、事件顺序、可核实的原对白、声音表演、运镜与特效，不擅自改编或补写。"
              if remix else "两人赴约时都以为对方穿错了场合，最后才发现约的是同一个地方。用反转自然展示两套穿搭。")
     idea = g.text("拍同款要求" if remix else "一句话创意", (710, 0), (440, 170), story)
-    info = g.text("素材说明  ·  改图时同步修改", (710, 245), (440, 215), BIND)
+    binding_text = BIND.replace("两人自然中文对白", "保留原片对白语言和语气") if remix else BIND
+    info = g.text("素材说明  ·  改图时同步修改", (710, 245), (440, 215), binding_text)
     request = g.combine("组合需求与素材说明", (710, 535), idea, info)
-    rule = (f"只输出文字，写可直接交给{engine}的{total}秒竖屏9:16双人短剧提示词。"
-            "按镜头安排动作与逐字对白，卖点须有画面依据。全程无字幕、无水印、无背景音乐、无环境音和音效，仅保留人物对白。")
+    rule = f"只输出文字，写可直接交给{engine}的{total}秒竖屏9:16双人短剧提示词。"
+    if remix:
+        rule += "按原片证据保留画内声音与关键音效，排除背景配乐。无法核实的内容不得编造。"
+    else:
+        rule += "按镜头安排动作与逐字对白，卖点须有画面依据。全程无字幕、无水印、无背景音乐、无环境音和音效，仅保留人物对白。"
     if count == 2:
-        rule += (f"\n依照 references/independent-segments.md 写两个各{seconds}秒、独立从0到{seconds}秒计时的连续片段。"
+        reference = "timeline-and-segmentation" if remix else "independent-segments"
+        rule += (f"\n依照 references/{reference}.md 写两个各{seconds}秒、独立从0到{seconds}秒计时的连续片段。"
                  "各段重述人物、衣着、道具和空间状态，前段台词说完，后段接续动作。严格按以下三个独占一行的标记依次输出，不加其他标题。"
                  "\n【第1段提示词】\n第一段完整内容\n【第2段提示词】\n第二段完整内容\n【剪辑说明】\n末镜与首镜的衔接。")
     else:
@@ -155,6 +160,7 @@ def build(remix, seed, count):
     g.group("04   千问策划  ·  本地 Skill", [1230, -75, 600, 1620 if remix else 815], "#345d88")
     g.preview("千问完整输出", (1980, 0), agent, 1, 470)
     supplemental = g.text("成片补充需求  ·  各段共用", (2480, 0), (420, 220),
+                          "保持原片表演、镜头风格及声画同步，替换后人物和服装跨镜一致。" if remix else
                           "自然写实，人物说话口型与台词同步。保持两人造型稳定，避免遮挡服装关键细节。")
     binding = g.combine("角色与补充约束", (2480, 305), info, supplemental)
     if count == 2:
@@ -176,7 +182,7 @@ def build(remix, seed, count):
             sockets.extend(port(f"{kind}_{j:02}", kind.upper()) for j in range(1, length+2))
         if seed:
             sockets.extend(port(f"asset_{j:02}") for j in range(1, 10))
-            values = ["doubao-seedance-2-5-260628", "reference", "", "720p", str(seconds), "9:16", "开启", False]
+            values = ["doubao-seedance-2-5-260628", "reference", "", "720p", str(seconds), "9:16", "开启", False, "mp4", False]
             outputs = ["url", "video_id", "file_path"]
         else:
             values = ["", "reference", "720P", "9:16", seconds, True, False, "happywan"]
@@ -205,15 +211,17 @@ def build(remix, seed, count):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--out", type=Path, default=ROOT)
+    parser.add_argument("--out", type=Path)
+    parser.add_argument("--date", choices=("20261215", "20261222"), default="20261215")
     parser.add_argument("--check", action="store_true", help="Compare with generated graphs without writing")
     args = parser.parse_args()
+    args.out = args.out or ROOT.with_name(f"drama_{args.date}")
     if not args.check:
         args.out.mkdir(exist_ok=True, parents=True)
     for remix in (False, True):
         for seed in (False, True):
             for count in (1, 2):
-                name, graph = build(remix, seed, count)
+                name, graph = build(remix, seed, count, args.date)
                 path = args.out / (name+".json")
                 text = json.dumps(graph, ensure_ascii=False, indent=2)+"\n"
                 if args.check:

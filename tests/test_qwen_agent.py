@@ -1,4 +1,5 @@
 import asyncio
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -94,3 +95,35 @@ class QwenAgentTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn("analyze_video", [t.name for t in self.runtime._tools(self.skill, [])])
         self.assertIsNone(self.runtime.image_client.client)
         self.assertIsNone(self.runtime._settings(tool_choice="edit_images").tool_choice)
+
+    async def test_review_only_for_video_recreation(self):
+        original = self.runtime.registry.get("fashion-drama-video-prompts")
+        self.assertNotIn("review_video", [t.name for t in self.runtime._tools(original, [])])
+        self.runtime.media = {"audio": True}
+        self.assertNotIn("review_video", [t.name for t in self.runtime._tools(self.skill, [])])
+
+    async def test_targeted_reviews_are_bounded_and_cached(self):
+        tool = next(t for t in self.runtime._tools(self.skill, []) if t.name == "review_video")
+
+        async def invoke(start, end, focus):
+            args = json.dumps(dict(start=start, end=end, focus=focus))
+            ctx = ToolContext(None, tool_name=tool.name, tool_call_id="review", tool_arguments=args)
+            return await tool.on_invoke_tool(ctx, args)
+
+        self.assertIn("analyze_video", await invoke(8, 12, "words"))
+        self.runtime.media_result = "full"
+        usage = {"prompt_tokens_details": {"video_tokens": 30, "audio_tokens": 8}}
+        with patch.object(qwen, "probe_video_file", return_value={"duration": 20}), patch.object(
+            qwen, "review_clip", AsyncMock(side_effect=[("words", usage), ("cut", usage)])
+        ) as review:
+            self.assertIn("15", await invoke(0, 16, "cut"))
+            self.assertIn("超出", await invoke(19, 21, "cut"))
+            results = await asyncio.gather(invoke(8, 12, "words"), invoke(8, 12, " words "))
+            self.assertEqual(results, ["words", "words"])
+            self.assertEqual(await invoke(8, 12, "cut"), "cut")
+            self.assertIn("用完", await invoke(2, 3, "detail"))
+            self.assertEqual(await invoke(8, 12, "words"), "words")
+            self.assertEqual(review.await_count, 2)
+        self.assertEqual(self.runtime.media_result, "full")
+        stats = self.runtime.usage_summary()["by_model"][qwen.OMNI]
+        self.assertEqual((stats["request_count"], stats["video_tokens"], stats["audio_tokens"]), (2, 60, 16))
