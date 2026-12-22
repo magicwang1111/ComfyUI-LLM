@@ -56,8 +56,8 @@ class SkillPromptTests(unittest.TestCase):
     def test_skill_prompt_includes_skill_and_markdown_references(self):
         text, = nodes.SkillPromptNode().load("video-to-prompt", True)
         self.assertTrue(text.startswith("---\nname: video-to-prompt"))
-        self.assertIn("<!-- 参考文件：references/prompt-template.md -->", text)
-        self.assertIn("<!-- 参考文件：references/video-inspection.md -->", text)
+        self.assertIn("<!-- 参考文件：references/model-and-delivery.md -->", text)
+        self.assertIn("<!-- 参考文件：references/evidence-and-transcription.md -->", text)
         bare, = nodes.SkillPromptNode().load("video-to-prompt", False)
         self.assertNotIn("参考文件：", bare)
 
