@@ -1,7 +1,6 @@
 import asyncio
 import json
 import importlib.util
-import os
 import sys
 import tempfile
 import unittest
@@ -92,6 +91,28 @@ class ServiceTests(unittest.IsolatedAsyncioTestCase):
                     self.assertEqual(saved['state'], 'completed')
                     self.assertEqual(saved['result']['text'], raw['text'])
                     self.assertTrue((Path(job['job_dir']) / 'state.json').exists())
+                    # Simulate a full ingress outage between local save and the first checkpoint ACK.
+                    job['job_dir'] = str(root / 'second')
+                    Path(job['job_dir']).mkdir()
+                    store.create('alice', 'submit-two', job)
+                    task = await service.request({'action': 'claim'})
+                    worker = SimpleNamespace(run=AsyncMock(return_value=raw))
+                    with patch.object(service_module, 'load_config', return_value={}), \
+                            patch.object(service_module, 'resolve_runtime_config', return_value={'timeout': 600}), \
+                            patch.object(service_module, 'AgentWorkerClient', return_value=worker):
+                        with patch.object(service, 'update', side_effect=httpx.ConnectError('offline')), \
+                                patch.object(service_module.asyncio, 'sleep', new=AsyncMock()):
+                            await service.execute(task)
+                        self.assertEqual(store.get(task['id'])['state'], 'running')
+                        from contextlib import closing
+                        with closing(store.connect()) as db, db:
+                            db.execute('UPDATE agent_tasks SET lease_until=0 WHERE id=?', (task['id'],))
+                        recovered = await service.request({'action': 'claim'})
+                        self.assertEqual(recovered['state'], 'delivering')
+                        self.assertEqual(recovered['checkpoint'], raw)
+                        await service.execute(recovered)
+                    worker.run.assert_awaited_once()
+                    self.assertEqual(store.get(task['id'])['state'], 'completed')
                     health = await asyncio.start_server(service.health, '127.0.0.1', 0)
                     async with health:
                         port = health.sockets[0].getsockname()[1]
@@ -171,6 +192,26 @@ class ServiceTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(json.loads((Path(temp) / 'agent-worker-result.json').read_text()), result)
         self.assertEqual(service.update.call_args_list[0].kwargs['checkpoint'], result)
         self.assertEqual(service.update.call_args_list[-1].kwargs['state'], 'completed')
+
+    async def test_ingress_outage_retries_only_result_and_not_model_or_delivery(self):
+        service = service_module.AgentService('http://127.0.0.1:8180', b'secret', None)
+        service.update = AsyncMock(side_effect=[httpx.ConnectError('offline'), {'state': 'delivering'},
+                                                httpx.ReadTimeout('lost'), {'state': 'completed'}])
+        worker = SimpleNamespace(run=AsyncMock(return_value={'text': 'saved', 'route': {}}))
+        with tempfile.TemporaryDirectory() as temp:
+            task = {'id': 'one', 'lease': 'lease', 'job': {'job_dir': temp},
+                    'environment': {'COMFY_TASK_TOKEN': 'private'}, 'checkpoint': None}
+            with patch.object(service_module, 'load_config', return_value={}), \
+                    patch.object(service_module, 'resolve_runtime_config', return_value={'timeout': 600}), \
+                    patch.object(service_module, 'AgentWorkerClient', return_value=worker), \
+                    patch.object(service_module, 'deliver', new=AsyncMock(return_value={'text': 'delivered'})) as delivery, \
+                    patch.object(service_module.asyncio, 'sleep', new=AsyncMock()):
+                await service.execute(task)
+            self.assertTrue((Path(temp) / 'agent-worker-result.mac').is_file())
+        worker.run.assert_awaited_once()
+        delivery.assert_awaited_once()
+        self.assertEqual([c.kwargs['state'] for c in service.update.await_args_list],
+                         ['delivering', 'delivering', 'completed', 'completed'])
 
     async def test_cancelling_worker_stops_real_subprocess(self):
         with tempfile.TemporaryDirectory() as temp:

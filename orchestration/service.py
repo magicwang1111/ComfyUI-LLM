@@ -23,6 +23,10 @@ EVENT_KEYS = {'event', 'message', 'tool', 'count', 'input_count', 'output_count'
               'request_id', 'error_type', 'pending'}
 
 
+class PendingDelivery(Exception):
+    pass
+
+
 class AgentService:
     def __init__(self, base_url, secret, client, min_available_memory_mb=0):
         self.base_url = base_url.rstrip('/')
@@ -49,6 +53,20 @@ class AgentService:
     async def update(self, task, **fields):
         return await self.request({'action': 'update', 'id': task['id'], 'lease': task['lease'], **fields})
 
+    async def report_result(self, task, **fields):
+        # Only retry delivery acknowledgements, never a worker invocation or a claim.
+        for delay in (1, 2, 4, 8, 10, 10, 10, 10, None):
+            try:
+                return await self.update(task, **fields)
+            except httpx.HTTPStatusError as exc:
+                if exc.response.status_code < 500:
+                    raise
+            except httpx.TransportError:
+                pass
+            if delay is None:
+                raise PendingDelivery('Agent result saved; awaiting lease recovery')
+            await asyncio.sleep(delay)
+
     async def execute(self, task):
         events = []
         config = load_config()
@@ -69,11 +87,17 @@ class AgentService:
                 result = await worker.run(job, job['job_dir'], on_event=on_event, task_environment=environment)
                 checkpoint = Path(job['job_dir']) / 'agent-worker-result.json'
                 temporary = checkpoint.with_suffix('.tmp')
-                temporary.write_text(json.dumps(result, ensure_ascii=False), encoding='utf-8')
+                data = json.dumps(result, ensure_ascii=False).encode()
+                mac = hmac.digest(task['lease'].encode(), task['id'].encode() + b'\0' + data, 'sha256')
+                temporary.write_bytes(mac)
+                temporary.replace(checkpoint.with_suffix('.mac'))
+                temporary.write_bytes(data)
                 temporary.replace(checkpoint)
-                await self.update(task, checkpoint=result, state='delivering')
+                ack = await self.report_result(task, checkpoint=result, state='delivering')
+                if ack['state'] == 'cancelled':
+                    return
             final = await deliver(job, result, config)
-            await self.update(task, state='completed', result=final, events=events[:])
+            await self.report_result(task, state='completed', result=final, events=events[:])
             events.clear()
 
         work_task = asyncio.create_task(work())
@@ -90,7 +114,7 @@ class AgentService:
                     last_heartbeat = time.monotonic()
                 except httpx.HTTPError:
                     if time.monotonic() - last_heartbeat > 60:
-                        raise RuntimeError('Account Manager unavailable; stopping Agent before lease expiry')
+                        raise PendingDelivery('Account Manager unavailable; stopping Agent before lease expiry')
                     continue
                 if response['state'] == 'cancel_requested':
                     work_task.cancel()
@@ -98,6 +122,10 @@ class AgentService:
                     await self.update(task, state='cancelled', events=events[:])
                     return
             await work_task
+        except PendingDelivery as exc:
+            work_task.cancel()
+            await asyncio.gather(work_task, return_exceptions=True)
+            LOG.warning('Task %s: %s', task['id'], exc)
         except asyncio.CancelledError:
             work_task.cancel()
             await asyncio.gather(work_task, return_exceptions=True)
