@@ -105,16 +105,33 @@ function installPanel(node) {
     const log = document.createElement("pre");
     log.style.cssText = "white-space:pre-wrap;font:13px/1.6 monospace";
     const results = document.createElement("div");
+    function releasePreviews() {
+        for (const video of results.querySelectorAll?.('video') || []) {
+            video.pause();
+            video.removeAttribute('src');
+            video.load();
+        }
+        results.replaceChildren();
+    }
+    node._releaseAgentPreviews = releasePreviews;
     const cancel = document.createElement("button");
     cancel.textContent = "取消任务";
     cancel.disabled = true;
+    let cancelling = false;
     cancel.onclick = async () => {
         const id = node.properties?.agent_task_id;
-        if (!id) return;
+        if (!id || cancelling) return;
+        const binding = node._stopAgentTask;
+        cancelling = cancel.disabled = true;
         try {
-            await request(`${BASE}/${encodeURIComponent(id)}/cancel`, { method: "POST" });
-            status.textContent = "已请求取消；已开始的视频可能继续生成，子任务状态会保留。";
-        } catch (error) { status.textContent = `取消失败：${error.message}`; }
+            await request(`${BASE}/${encodeURIComponent(id)}/cancel`, { method: "POST", signal: AbortSignal.timeout(30000) });
+            if (binding === node._stopAgentTask) status.textContent = "已请求取消，已开始的视频可能继续生成。";
+        } catch (error) {
+            if (binding === node._stopAgentTask) {
+                status.textContent = `取消结果待确认，请查看最新状态（${error.message}）`;
+                cancel.disabled = false;
+            }
+        } finally { if (binding === node._stopAgentTask) cancelling = false; }
     };
     const history = document.createElement("select");
     const recover = document.createElement("button");
@@ -122,11 +139,18 @@ function installPanel(node) {
     recover.hidden = true;
     recover.onclick = async () => {
         const id = node.properties?.agent_task_id;
-        if (!id) return;
+        if (!id || recover.disabled) return;
+        const binding = node._stopAgentTask;
+        recover.disabled = true;
         try {
-            await request(`${BASE}/${encodeURIComponent(id)}/recover`, { method: "POST" });
-            node._bindAgentTask(id);
-        } catch (error) { status.textContent = `恢复失败：${error.message}`; }
+            await request(`${BASE}/${encodeURIComponent(id)}/recover`, { method: "POST", signal: AbortSignal.timeout(30000) });
+            if (binding === node._stopAgentTask) node._bindAgentTask(id);
+        } catch (error) {
+            if (binding === node._stopAgentTask) {
+                recover.disabled = false;
+                status.textContent = `恢复结果待确认，请查看任务历史（${error.message}）`;
+            }
+        }
     };
     history.style.maxWidth = "100%";
     const refresh = document.createElement("button");
@@ -169,7 +193,7 @@ function installPanel(node) {
             if (String(detail.node_id) !== String(node.id)) return;
             if (detail.event === "reset") {
                 log.textContent = "";
-                results.replaceChildren();
+                releasePreviews();
             }
             status.textContent = detail.event === "error" ? "执行失败" : detail.event === "completed" ? "已完成" : "Agent 执行中";
             log.textContent = `${log.textContent || ""}${detail.message || ""}\n`.slice(-16000);
@@ -183,7 +207,8 @@ function installPanel(node) {
         node._stopAgentTask?.();
         let rendered = false;
         log.textContent = "";
-        results.replaceChildren();
+        releasePreviews();
+        cancelling = recover.disabled = false;
         cancel.disabled = true;
         recover.hidden = true;
         status.textContent = "正在同步任务状态";
@@ -200,7 +225,7 @@ function installPanel(node) {
             const visible = error && lines.at(-1) === error ? lines.slice(0, -1) : lines;
             log.textContent = visible.slice(-150).join("\n");
             const childrenActive = hasActiveChild(task);
-            cancel.disabled = TERMINAL.has(task.state) && !childrenActive;
+            cancel.disabled = cancelling || task.state === "cancel_requested" || (TERMINAL.has(task.state) && !childrenActive);
             recover.hidden = !task.recoverable;
             if (task.result && !rendered) {
                 rendered = true;
@@ -212,9 +237,9 @@ function installPanel(node) {
                     const url = api.apiURL(artifact.url);
                     if (artifact.content_type?.startsWith("video/")) {
                         const video = document.createElement("video");
-                        video.src = url;
+                        video.preload = "none";
                         video.controls = true;
-                        video.preload = "metadata";
+                        video.src = url;
                         video.style.width = "100%";
                         results.append(video);
                     } else if (artifact.content_type?.startsWith("image/")) {
@@ -259,6 +284,7 @@ app.registerExtension({
             if (this._geminiProgress) api.removeEventListener("comfyui-llm-agent-progress", this._geminiProgress);
             this._stopAgentTask?.();
             this._stopAgentTask = null;
+            this._releaseAgentPreviews?.();
             return removed?.apply(this, arguments);
         };
     },
