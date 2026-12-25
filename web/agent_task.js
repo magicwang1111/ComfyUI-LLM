@@ -22,7 +22,26 @@ const subscriptions = new Map();
 const paused = () => document.hidden || globalThis.navigator?.onLine === false;
 const hasActiveChild = task => task.children.some(c => ["queued", "running", "waiting"].includes(c.state));
 
+let released = false;
+function dispose(id, sub) {
+    if (subscriptions.get(id) !== sub) return;
+    subscriptions.delete(id);
+    clearTimeout(sub.timer);
+    sub.controller?.abort();
+    sub.listeners.clear();
+    sub.task = null;
+    sub.lines = [];
+}
+globalThis.addEventListener?.("am-port-released", () => {
+    released = true;
+    for (const [id, sub] of subscriptions) dispose(id, sub);
+});
+
 function subscribe(id, render) {
+    if (released) {
+        render(null, [], "端口已释放，请切换端口查看任务");
+        return () => {};
+    }
     let sub = subscriptions.get(id);
     if (!sub) {
         sub = { listeners: new Set(), after: 0, lines: [], failures: 0 };
@@ -33,11 +52,7 @@ function subscribe(id, render) {
     if (!sub.busy && !sub.timer) void poll(id, sub);
     return () => {
         sub.listeners.delete(render);
-        if (!sub.listeners.size) {
-            clearTimeout(sub.timer);
-            sub.controller?.abort();
-            if (subscriptions.get(id) === sub) subscriptions.delete(id);
-        }
+        if (!sub.listeners.size) dispose(id, sub);
     };
 }
 
@@ -64,7 +79,8 @@ async function poll(id, sub) {
         if (task.events?.length === 200) delay = 100;
         else if (!TERMINAL.has(task.state) || hasActiveChild(task)) {
             delay = task.state === "queued" ? 10000 : 3000;
-            if (document.hasFocus?.() === false) delay = 30000;
+            sub.unfocused = document.hasFocus?.() === false;
+            if (sub.unfocused) delay = 30000;
         }
     } catch (error) {
         if (subscriptions.get(id) !== sub) return;
@@ -78,7 +94,7 @@ async function poll(id, sub) {
         sub.busy = false;
         sub.controller = null;
         if (subscriptions.get(id) === sub) {
-            if (delay == null) subscriptions.delete(id);
+            if (delay == null) dispose(id, sub);
             else if (!paused()) sub.timer = setTimeout(() => poll(id, sub), delay);
         }
     }
@@ -94,7 +110,11 @@ function syncVisible() {
 document.addEventListener?.("visibilitychange", syncVisible);
 globalThis.addEventListener?.("online", syncVisible);
 globalThis.addEventListener?.("offline", syncVisible);
-globalThis.addEventListener?.("focus", syncVisible);
+globalThis.addEventListener?.("focus", () => {
+    for (const [id, sub] of subscriptions) {
+        if (sub.unfocused && !sub.failures) void poll(id, sub);
+    }
+});
 
 function installPanel(node) {
     const panel = document.createElement("div");

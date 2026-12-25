@@ -100,6 +100,7 @@ let now = 0, sequence = 0, state = 'running', httpStatus = 200, pending;
 const doc = { hidden: false, hasFocus: () => true,
     addEventListener: (key, fn) => { listeners[key] = fn; } };
 const context = vm.createContext({ app, document: doc, AbortController, console,
+    addEventListener: (key, fn) => { listeners[key] = fn; },
     api: { fetchApi: async (url, options) => {
         requests.push({url, signal: options.signal});
         if (pending) await pending;
@@ -126,6 +127,8 @@ const stops = Array.from({length: 4}, () => watch('one', () => renders++));
 await advance(60000);
 assert.equal(requests.length, 20);
 assert.equal(renders, 80);
+listeners.focus(); listeners.focus();
+assert.equal(requests.length, 20);
 doc.hidden = true; listeners.visibilitychange();
 await advance(60000);
 assert.equal(requests.length, 20);
@@ -147,3 +150,16 @@ assert(requests.at(-1).signal.aborted);
 release(); await advance(30000);
 assert.equal(timers.size, 0);
 console.log('4 panels / 1 task per minute: visible 20, hidden 0, queued 6. Backoff, 401 and unsubscribe passed.');
+
+httpStatus = 200;
+pending = new Promise(resolve => { release = resolve; });
+watch('released', () => assert.fail('late update after port release'));
+listeners['am-port-released']();
+assert(requests.at(-1).signal.aborted);
+const count = requests.length;
+release(); await advance(60000);
+watch('blocked', (task, lines, message) => assert(message));
+listeners.focus(); listeners.online(); await advance(60000);
+assert.equal(requests.length, count);
+assert.equal(timers.size, 0);
+console.log('Focus deduplication and port release passed.');
