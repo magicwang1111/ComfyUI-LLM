@@ -28,7 +28,7 @@ const source = fs.readFileSync(new URL('../web/agent_task.js', import.meta.url),
     .replace(/^import .*;\r?\n/gm, '');
 vm.runInNewContext(source, {
     app, api, document: { createElement: (tag) => new Element(tag) },
-    Option: class extends Element {}, console, setTimeout, clearTimeout,
+    Option: class extends Element {}, console, setTimeout, clearTimeout, AbortController,
 });
 class Node {
     constructor(id) { this.id = id; this.size = [300, 200]; this.properties = {}; }
@@ -93,3 +93,57 @@ for (const [name, taskId] of [
     assert.equal(api.progress, undefined);
 }
 console.log('Agent frontend: task isolation, saved binding and result rendering passed');
+
+// Deterministic one-minute workload, using the actual timer callbacks.
+const timers = new Map(), listeners = {}, requests = [];
+let now = 0, sequence = 0, state = 'running', httpStatus = 200, pending;
+const doc = { hidden: false, hasFocus: () => true,
+    addEventListener: (key, fn) => { listeners[key] = fn; } };
+const context = vm.createContext({ app, document: doc, AbortController, console,
+    api: { fetchApi: async (url, options) => {
+        requests.push({url, signal: options.signal});
+        if (pending) await pending;
+        return { ok: httpStatus === 200, status: httpStatus, json: async () => ({state, children: [], events: []}) };
+    } },
+    setTimeout(fn, ms) { timers.set(++sequence, {fn, due: now + ms}); return sequence; },
+    clearTimeout(key) { timers.delete(key); },
+});
+vm.runInContext(source, context);
+const watch = vm.runInContext('subscribe', context);
+async function advance(ms) {
+    await new Promise(setImmediate);
+    const end = now + ms;
+    while (timers.size) {
+        const [key, timer] = [...timers].sort((a,b) => a[1].due - b[1].due)[0];
+        if (timer.due >= end) break;
+        now = timer.due; timers.delete(key); timer.fn();
+        await new Promise(setImmediate);
+    }
+    now = end;
+}
+let renders = 0;
+const stops = Array.from({length: 4}, () => watch('one', () => renders++));
+await advance(60000);
+assert.equal(requests.length, 20);
+assert.equal(renders, 80);
+doc.hidden = true; listeners.visibilitychange();
+await advance(60000);
+assert.equal(requests.length, 20);
+doc.hidden = false; state = 'queued'; listeners.visibilitychange();
+await advance(60000);
+assert.equal(requests.length, 26);
+httpStatus = 503;
+await advance(60000);
+assert(requests.length <= 30);
+httpStatus = 401;
+await advance(120000);
+assert.equal(timers.size, 0);
+stops.forEach(stop => stop());
+let release;
+pending = new Promise(resolve => { release = resolve; });
+const stop = watch('new', () => assert.fail('removed subscriber was notified'));
+stop();
+assert(requests.at(-1).signal.aborted);
+release(); await advance(30000);
+assert.equal(timers.size, 0);
+console.log('4 panels / 1 task per minute: visible 20, hidden 0, queued 6. Backoff, 401 and unsubscribe passed.');
