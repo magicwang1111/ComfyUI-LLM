@@ -22,7 +22,11 @@ bash start_agent_service.sh --port 8195 --base-url http://127.0.0.1:8180
 
 `--port` 是新增服务的本地健康检查端口，默认 **8195**，程序拒绝使用 **8180–8190**。`--base-url` 是已有 Account Manager 的访问地址，不是新增监听端口；按实际入口修改。访问 `http://127.0.0.1:8195` 可以查看连接状态及本进程正在处理的任务数。先绑定端口再领取任务，端口占用会直接报错退出。
 
-服务读取 Account Manager 的 `scheduler_secret_file` 配置，使用现有内部签名与任务接口通信；不需要填写用户密码。非默认密钥位置也可使用 `agent_service.py --secret-file PATH`。仅支持回环地址。不要公开密钥文件和任务数据库。
+默认使用 `--task-backend local`。独立服务通过 `AgentTaskStore` 领取任务、续约、检查取消状态、保存进度和结果。`--base-url` 仍用于子任务提交和查询。访问 `http://127.0.0.1:8195/health`，确认 `task_backend` 为 `local`。健康状态反映任务存储的连通性，子任务接口需单独检查。
+
+本地模式要求 Account Manager 已初始化任务库和用户库。服务需读写同一个任务库，读取用户库，并使用与 Account Manager 一致的 JWT 签名配置。如果通过环境变量指定签名密钥，两个进程要使用相同的配置。请限制服务账号和密钥文件的访问权限。独立 Python 环境请更新 `requirements-agent.txt` 中的依赖。
+
+要回退到原来的签名 HTTP 接口，等活动任务结束后用 `python agent_service.py --task-backend http` 启动，保留原端口、入口及内存参数。该模式使用 `scheduler_secret_file` 配置。单独传入 `--secret-file PATH` 时默认使用 HTTP。服务不会在任务执行中自动切换后端。
 
 启动脚本持续运行，关闭它会停止本地 Agent 执行。生产环境应由已有的进程管理器守护此命令，并将输出写入服务日志。只需启动一份；意外启动多份时数据库仍统一执行并发限制。
 
@@ -57,7 +61,7 @@ Account Manager `config.json` 可选设置（不填写则使用这些默认值�
 
 Agent 等待视频期间占一个独立 Agent 并发额度，不占 ComfyUI 实例。视频执行继续遵守现有调度器的实例、资源类型和账户限制。4 个视频实例全忙时，新视频正常入队。
 
-任务、租约、日志、子任务关联和结果保存在 Account Manager 的 SQLite 数据库中。服务每 5 秒续约，租约 90 秒；联系后台超过 60 秒失败时停止 Agent，避免失联后继续操作。任务凭据只传入子进程环境，绑定 owner、任务和租约；任务结束后失效。
+任务、租约、日志、子任务关联和结果保存在 Account Manager 的 SQLite 数据库中。服务每 5 秒续约，租约 90 秒；连续超过 60 秒未能续约时停止 Agent，避免失联后继续操作。任务凭据只传入子进程环境，绑定 owner、任务和租约；任务结束后失效。
 
 Linux 内存较紧张时，可以追加 `--min-available-memory-mb 3072`：系统可用内存不足 3 GiB 时暂停领取新任务，已有任务继续执行；健康接口显示 `waiting_for_memory`，内存恢复后自动继续。默认值 0 表示不启用此项。
 
