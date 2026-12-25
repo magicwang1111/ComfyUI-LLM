@@ -1,0 +1,85 @@
+import asyncio
+import json
+import os
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import AsyncMock, patch
+
+from _loader import import_module
+
+service = import_module('orchestration.service')
+local_tasks = import_module('orchestration.local_tasks')
+manager = Path(__file__).resolve().parents[2] / 'ComfyUI-Account-Manager'
+
+
+@unittest.skipUnless(manager.is_dir(), 'Account Manager checkout required')
+class LocalTasks(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.db = self.root / 'queue.db'
+        self.users = self.root / 'accounts.json'
+        self.users.write_text(json.dumps({'a': {'username': 'alice', 'token_version': 4}}))
+        self.config = dict(agent_tasks_db=str(self.db), users_db=str(self.users), agent_concurrency=1,
+                           secret_key_env='TEST_LOCAL_AGENT_KEY')
+        self.url = 'http://127.0.0.1:8180'
+        with patch.dict(os.environ, TEST_LOCAL_AGENT_KEY='x' * 48):
+            with self.assertRaises(FileNotFoundError):
+                local_tasks.open_tasks(manager, self.config, self.url)
+            self.db.touch()
+            self.routes = local_tasks.open_tasks(manager, self.config, self.url)
+        self.store = self.routes.store
+        self.client = AsyncMock()
+        self.agent = service.AgentService(self.url, None, self.client, local=self.routes)
+
+    async def test_offline_ingress_two_renewals_and_delivery(self):
+        self.store.create('a', '1', {'job_dir': str(self.root)})
+        self.store.create('a', '2', {})
+        task = await self.agent.claim()
+        token = task['environment']['COMFY_TASK_TOKEN']
+        claims = self.routes.sessions.jwt_auth.decode_access_token(token)
+        self.assertEqual((claims['am_agent'], claims['am_lease'], claims['id'], claims['token_version']),
+                         (task['id'], task['lease'], 'a', 4))
+        for delta in (75, 150):
+            with patch('time.time', return_value=task['updated'] + delta):
+                await self.agent.update(task, events=[{'event': 'progress'}])
+                self.assertIsNone(await self.agent.claim())
+                self.assertGreater(self.store.get(task['id'])['lease_until'], task['updated'] + delta + 85)
+        raw = {'text': 'done', 'route': {}, 'artifacts': []}
+        with patch.object(service, 'load_config', return_value={}), \
+                patch.object(service, 'resolve_runtime_config', return_value={'timeout': 600}), \
+                patch.object(service, 'AgentWorkerClient') as worker, \
+                patch.object(service, 'deliver', new=AsyncMock(return_value=raw)):
+            worker.return_value.run = AsyncMock(return_value=raw)
+            await self.agent.execute(task)
+            worker.return_value.run.assert_awaited_once()
+        saved = self.store.get(task['id'])
+        self.assertEqual((saved['state'], saved['checkpoint'], saved['result']), ('completed', raw, raw))
+        self.assertEqual(len(self.store.events(task['id'], 0)), 2)
+        with self.assertRaises(ValueError):
+            await self.agent.update(task)
+        self.client.post.assert_not_called()
+
+    async def test_cancel_and_missing_owner(self):
+        self.store.create('a', '1', {})
+        task = await self.agent.claim()
+        self.store.cancel(task['id'], 'a')
+        self.assertEqual((await self.agent.update(task))['state'], 'cancel_requested')
+        await self.agent.update(task, state='cancelled')
+        orphan = self.store.create('removed', '2', {})
+        with self.assertRaises(ValueError):
+            await self.agent.claim()
+        self.assertEqual(self.store.get(orphan['id'])['state'], 'recovery_required')
+        self.client.post.assert_not_called()
+
+    async def test_db_wait_does_not_block_loop(self):
+        import threading
+        loop = asyncio.get_running_loop()
+        signal = threading.Event()
+        def slow_claim():
+            loop.call_soon_threadsafe(signal.set)
+            self.assertTrue(signal.wait(2))
+        with patch.object(self.routes, 'claim', slow_claim):
+            await self.agent.claim()
