@@ -4,6 +4,9 @@ import hashlib
 import hmac
 import json
 import logging
+import os
+import tempfile
+from contextlib import suppress
 import sqlite3
 import time
 from pathlib import Path
@@ -227,6 +230,37 @@ def parser():
     return result
 
 
+def write_metrics(root, port, metrics):
+    root.mkdir(mode=0o700, parents=True, exist_ok=True)
+    data = dict(at=time.time(), port=port, pid=os.getpid(), sqlite=metrics.snapshot(),
+                sqlite_active=metrics.active_writers())
+    with tempfile.NamedTemporaryFile(dir=root, delete=False, mode='w') as handle:
+        temp = Path(handle.name)
+    try:
+        temp.write_text(json.dumps(data), encoding='utf8')
+        temp.replace(root/'agent-sqlite.json')
+    finally:
+        temp.unlink(missing_ok=True)
+
+
+async def report_metrics(manager, port):
+    try:
+        from _agent_account_manager_utils import sqlite_metrics as metrics
+    except ImportError:
+        return
+    root = Path(os.getenv('AM_MONITOR_DIR', manager/'resource-monitor'))
+    failed = False
+    while True:
+        try:
+            await asyncio.to_thread(write_metrics, root, port, metrics)
+            failed = False
+        except Exception:
+            if not failed:
+                LOG.warning('Unable to publish Agent SQLite metrics', exc_info=True)
+            failed = True
+        await asyncio.sleep(5)
+
+
 async def serve(args):
     if not 1 <= args.port <= 65535 or 8180 <= args.port <= 8190:
         raise ValueError('Agent service port must be outside 8180–8190 (default: 8195).')
@@ -257,7 +291,14 @@ async def serve(args):
         LOG.info('Agent service health: http://127.0.0.1:%s; tasks: %s; child ingress: %s', args.port, backend,
                  sorted(gateway.ports) if gateway else args.base_url)
         async with server:
-            await service.poll()
+            reporter = asyncio.create_task(report_metrics(manager, args.port)) if local else None
+            try:
+                await service.poll()
+            finally:
+                if reporter:
+                    reporter.cancel()
+                    with suppress(asyncio.CancelledError):
+                        await reporter
 
 
 def main():

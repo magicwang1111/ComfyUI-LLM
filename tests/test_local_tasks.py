@@ -34,6 +34,17 @@ class LocalTasks(unittest.IsolatedAsyncioTestCase):
         self.client = AsyncMock()
         self.agent = service.AgentService(self.url, None, self.client, local=self.routes)
 
+    async def test_report_local_store(self):
+        self.store.create('a', '1', {'private': 'never-in-metrics'})
+        with patch.dict(os.environ, AM_MONITOR_DIR=str(self.root)):
+            with patch.object(service.asyncio, 'sleep', side_effect=asyncio.CancelledError):
+                with self.assertRaises(asyncio.CancelledError):
+                    await service.report_metrics(manager, 8195)
+        text = (self.root/'agent-sqlite.json').read_text()
+        self.assertNotIn('never-in-metrics', text)
+        self.assertEqual(json.loads(text)['port'], 8195)
+        self.assertIn('agent_tasks.create', json.loads(text)['sqlite'])
+
     async def test_offline_ingress_two_renewals_and_delivery(self):
         self.store.create('a', '1', {'job_dir': str(self.root)})
         self.store.create('a', '2', {})
