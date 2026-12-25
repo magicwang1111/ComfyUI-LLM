@@ -4,6 +4,7 @@ import hashlib
 import hmac
 import json
 import logging
+import sqlite3
 import time
 from pathlib import Path
 
@@ -28,7 +29,8 @@ class PendingDelivery(Exception):
 
 
 class AgentService:
-    def __init__(self, base_url, secret, client, min_available_memory_mb=0):
+    def __init__(self, base_url, secret, client, min_available_memory_mb=0, *, local=None):
+        self.local = local
         self.base_url = base_url.rstrip('/')
         self.secret = secret
         self.client = client
@@ -50,7 +52,18 @@ class AgentService:
         self.last_contact = time.time()
         return response.json()
 
+    async def claim(self):
+        if self.local is None:
+            return await self.request({'action': 'claim'})
+        task = await asyncio.to_thread(self.local.claim)
+        self.last_contact = time.time()
+        return task
+
     async def update(self, task, **fields):
+        if self.local is not None:
+            state = await asyncio.to_thread(self.local.store.update, task['id'], task['lease'], **fields)
+            self.last_contact = time.time()
+            return {'state': state}
         return await self.request({'action': 'update', 'id': task['id'], 'lease': task['lease'], **fields})
 
     async def report_result(self, task, **fields):
@@ -61,7 +74,7 @@ class AgentService:
             except httpx.HTTPStatusError as exc:
                 if exc.response.status_code < 500:
                     raise
-            except httpx.TransportError:
+            except (httpx.TransportError, sqlite3.OperationalError):
                 pass
             if delay is None:
                 raise PendingDelivery('Agent result saved; awaiting lease recovery')
@@ -112,9 +125,9 @@ class AgentService:
                     response = await self.update(task, events=pending)
                     del events[:len(pending)]
                     last_heartbeat = time.monotonic()
-                except httpx.HTTPError:
+                except (httpx.HTTPError, sqlite3.OperationalError):
                     if time.monotonic() - last_heartbeat > 60:
-                        raise PendingDelivery('Account Manager unavailable; stopping Agent before lease expiry')
+                        raise PendingDelivery('Task store unavailable; stopping Agent before lease expiry')
                     continue
                 if response['state'] == 'cancel_requested':
                     work_task.cancel()
@@ -137,7 +150,7 @@ class AgentService:
             LOG.error('Task %s: %s', task['id'], message)
             try:
                 await self.update(task, state='recovery_required', error=message, events=events[:])
-            except httpx.HTTPError:
+            except (httpx.HTTPError, sqlite3.Error, ValueError):
                 LOG.error('Task %s: cannot record failure; lease expiry will flag recovery', task['id'])
 
     async def poll(self):
@@ -151,14 +164,14 @@ class AgentService:
                     if self.waiting_for_memory:
                         await asyncio.sleep(5)
                         continue
-                    task = await self.request({'action': 'claim'})
+                    task = await self.claim()
                     if task:
                         pending = asyncio.create_task(self.execute(task))
                         self.running.add(pending)
                         pending.add_done_callback(self.running.discard)
                         continue
-                except (httpx.HTTPError, ValueError) as exc:
-                    LOG.warning('Account Manager connection: %s', type(exc).__name__)
+                except (httpx.HTTPError, sqlite3.Error, ValueError, OSError, KeyError) as exc:
+                    LOG.warning('Agent task claim: %s', type(exc).__name__)
                 await asyncio.sleep(2)
         finally:
             pending = list(self.running)
@@ -172,6 +185,7 @@ class AgentService:
             healthy = time.time() - self.last_contact < 30
             state = 'waiting_for_memory' if self.waiting_for_memory else ('ok' if healthy else 'disconnected')
             body = json.dumps({'status': state, 'running': len(self.running),
+                               'task_backend': 'local' if self.local is not None else 'http',
                                'min_available_memory_mb': self.min_available_memory_mb}).encode()
             status = b'200 OK' if healthy or self.waiting_for_memory else b'503 Service Unavailable'
             writer.write(b'HTTP/1.1 ' + status + b'\r\nContent-Type: application/json\r\nConnection: close\r\nContent-Length: '
@@ -198,6 +212,8 @@ def parser():
     result = argparse.ArgumentParser(description='Run Agent orchestration outside ComfyUI workers')
     result.add_argument('--base-url', default='http://127.0.0.1:8180', help='Existing Account Manager ingress')
     result.add_argument('--port', type=int, default=8195, help='Local health endpoint (8180–8190 reserved)')
+    result.add_argument('--task-backend', choices=('local', 'http'),
+                        help='Use the shared AgentTaskStore (default) or signed HTTP for legacy deployments')
     result.add_argument('--secret-file', type=Path, default=None)
     result.add_argument('--min-available-memory-mb', type=int, default=0,
                         help='Linux: pause new Agent claims below this available-memory threshold')
@@ -216,15 +232,21 @@ async def serve(args):
     manager = ROOT.parent / 'ComfyUI-Account-Manager'
     config_path = manager / 'config.json'
     manager_config = json.loads(config_path.read_text(encoding='utf-8')) if config_path.exists() else {}
-    secret_file = args.secret_file or manager / manager_config.get('scheduler_secret_file', 'scheduler_secret.txt')
-    secret = secret_file.read_text(encoding='utf-8').strip().encode()
-    if not secret:
-        raise ValueError('Empty Account Manager scheduler secret')
+    backend = args.task_backend or ('http' if args.secret_file else 'local')
+    local = secret = None
+    if backend == 'local':
+        from .local_tasks import open_tasks
+        local = open_tasks(manager, manager_config, args.base_url)
+    else:
+        secret_file = args.secret_file or manager / manager_config.get('scheduler_secret_file', 'scheduler_secret.txt')
+        secret = secret_file.read_text(encoding='utf-8').strip().encode()
+        if not secret:
+            raise ValueError('Empty Account Manager scheduler secret')
     async with httpx.AsyncClient(timeout=20, trust_env=False) as client:
-        service = AgentService(args.base_url, secret, client, args.min_available_memory_mb)
+        service = AgentService(args.base_url, secret, client, args.min_available_memory_mb, local=local)
         # Bind before claiming any task, so an occupied health port fails without starting work.
         server = await asyncio.start_server(service.health, '127.0.0.1', args.port)
-        LOG.info('Agent service health: http://127.0.0.1:%s; Account Manager: %s', args.port, args.base_url)
+        LOG.info('Agent service health: http://127.0.0.1:%s; tasks: %s; child ingress: %s', args.port, backend, args.base_url)
         async with server:
             await service.poll()
 
