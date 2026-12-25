@@ -36,6 +36,7 @@ def login():
         if not BASE or BASE.rstrip('/') != os.environ.get('COMFY_TASK_BASE_URL', '').rstrip('/'):
             raise ValueError('Task credentials can only be used with the current ComfyUI instance URL.')
         session = requests.Session()
+        session.trust_env = False
         session.headers['Authorization'] = 'Bearer ' + task_token
         return session
     missing = [name for name in ('COMFY_USERNAME', 'COMFY_PASSWORD') if not os.environ.get(name)]
@@ -127,14 +128,16 @@ def submit(args):
     save('prompt-submit-review.json', report)
     print(json.dumps({'review': str(RUN / 'prompt-submit-review.json'), 'structure_warnings': report['structure_warnings'], 'semantic_review_required': True}, ensure_ascii=False))
     s = login()
+    # The local gateway waits for rolling restarts while the parent renews its lease.
+    shared = os.environ.get('COMFY_TASK_SHARED_INGRESS') == '1'
     for node, path in [('79', args.face), ('78', args.garment)]:
         with path.open('rb') as f:
-            r = s.post(BASE + '/upload/image', files={'image': (f'tiktok-{args.pid}-{node}.jpg', f, 'image/jpeg')}, data={'type':'input', 'overwrite':'false'}, timeout=90)
+            r = s.post(BASE + '/upload/image', files={'image': (f'tiktok-{args.pid}-{node}.jpg', f, 'image/jpeg')}, data={'type':'input', 'overwrite':'false'}, timeout=220 if shared else 90)
         r.raise_for_status()
         info = r.json()
         workflow[node]['inputs']['image'] = (info.get('subfolder','') + '/' + info['name']).lstrip('/')
     workflow['61']['inputs'].update(prompt=wan_prompt, duration=duration, model_version=args.model, resolution='720P', aspect_ratio='9:16', audio_generation='Enabled', enhance_prompt='Disabled')
-    r = s.get(BASE + '/object_info', timeout=60)
+    r = s.get(BASE + '/object_info', timeout=220 if shared else 60)
     r.raise_for_status()
     schemas = r.json()
     for key, node in workflow.items():
@@ -156,7 +159,10 @@ def submit(args):
         f.flush()
         os.fsync(f.fileno())
     status('submitting', fingerprint=fingerprint)
-    r = s.post(BASE + '/prompt', json={'prompt':workflow, 'client_id':intent['client_id']}, timeout=120)
+    r = s.post(BASE + '/prompt', json={'prompt':workflow, 'client_id':intent['client_id']}, timeout=220 if shared else 120)
+    if r.status_code == 409 or r.status_code >= 500:
+        status('submission_unknown', errors=[{'status':r.status_code, 'detail':r.text[:500]}])
+        raise ValueError('Video submission outcome unknown. Reconcile the saved intent before retrying.')
     if r.status_code != 200:
         status('submission_rejected', errors=[{'status':r.status_code, 'detail':r.text[:500]}])
         raise ValueError(f'Video submission rejected (HTTP {r.status_code}): {r.text[:500]}')

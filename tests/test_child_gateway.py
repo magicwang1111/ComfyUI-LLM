@@ -96,3 +96,22 @@ class GatewayTests(unittest.IsolatedAsyncioTestCase):
         self.child.authorize.side_effect = PermissionError()
         async with self.client.get(url + '/history/pid') as res:
             self.assertEqual(res.status, 403)
+
+    async def test_recovery_after_all_ports_were_offline(self):
+        await self.server()
+        self.child.scheduler.candidates.side_effect = [[], self.ports]
+        url = await self.endpoint(4)
+        async with self.client.post(url + '/prompt', json=self.intent) as res:
+            self.assertEqual(await res.json(), {'prompt_id': 'fresh'})
+        self.assertEqual(self.submits, 1)
+
+    async def test_reserved_then_committed_never_reposts(self):
+        await self.server()
+        self.child.receipt.side_effect = [
+            {'status': 409, 'body': {'error': 'Submission outcome unknown', 'prompt_id': 'pending'}},
+            {'status': 200, 'body': {'prompt_id': 'pending'}},
+        ]
+        url = await self.endpoint()
+        async with self.client.post(url + '/prompt', json=self.intent) as res:
+            self.assertEqual(await res.json(), {'prompt_id': 'pending'})
+        self.assertEqual(self.submits, 0)

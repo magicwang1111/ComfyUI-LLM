@@ -16,7 +16,7 @@ LOG = logging.getLogger('agent-service')
 
 
 class ChildGateway:
-    def __init__(self, children, ports, stale_seconds, *, probe_timeout=1.5, wait_seconds=40):
+    def __init__(self, children, ports, stale_seconds, *, probe_timeout=1.5, wait_seconds=150):
         self.children = children
         self.ports = frozenset(ports)
         if not self.ports or any(type(p) is not int or not 1 <= p <= 65535 for p in self.ports):
@@ -74,11 +74,19 @@ class ChildGateway:
 
     async def receipt(self, task, payload):
         saved = await asyncio.to_thread(self.children.receipt, task, payload)
+        # A reservation can become visible just before the scheduler commits.
+        for _ in range(10):
+            if not (saved and saved['status'] == 409 and isinstance(saved['body'], dict)
+                    and saved['body'].get('error') == 'Submission outcome unknown'):
+                break
+            await asyncio.sleep(.5)
+            saved = await asyncio.to_thread(self.children.receipt, task, payload)
         if saved:
             return web.json_response(saved['body'], status=saved['status'])
 
     async def forward(self, request, client, token, body, payload):
-        deadline = time.monotonic() + self.wait_seconds
+        wait = min(70, self.wait_seconds) if request.path == '/view' else self.wait_seconds
+        deadline = time.monotonic() + wait
         headers = {'Authorization': 'Bearer ' + token}
         if body is not None:
             headers['Content-Type'] = request.headers['Content-Type']
@@ -107,7 +115,8 @@ class ChildGateway:
                     if saved is not None:
                         return saved
                 try:
-                    timeout = ClientTimeout(total=90 if request.path == '/view' else 15, connect=2)
+                    seconds = {'/view': 90, '/upload/image': 45}.get(request.path, 15)
+                    timeout = ClientTimeout(total=seconds, connect=2)
                     async with client.request(request.method, base + request.path, params=request.query,
                                               data=body, headers=headers, allow_redirects=False,
                                               timeout=timeout) as response:

@@ -102,6 +102,7 @@ class AgentService:
                 else:
                     async with self.gateway.endpoint(token) as url:
                         environment['COMFY_TASK_BASE_URL'] = url
+                        environment['COMFY_TASK_SHARED_INGRESS'] = '1'
                         result = await worker.run(job, job['job_dir'], on_event=on_event, task_environment=environment)
                 checkpoint = Path(job['job_dir']) / 'agent-worker-result.json'
                 temporary = checkpoint.with_suffix('.tmp')
