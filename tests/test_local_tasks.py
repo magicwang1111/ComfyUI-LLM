@@ -83,3 +83,46 @@ class LocalTasks(unittest.IsolatedAsyncioTestCase):
             self.assertTrue(signal.wait(2))
         with patch.object(self.routes, 'claim', slow_claim):
             await self.agent.claim()
+
+    async def test_worker_uses_real_scoped_endpoint_without_a_live_ingress(self):
+        import importlib
+        from aiohttp import ClientSession
+        scheduler = importlib.import_module('_agent_account_manager_utils.scheduler_store')
+        history = importlib.import_module('_agent_account_manager_utils.history_store')
+        scheduler.SchedulerStore(self.root / 'scheduler')
+        records = history.HistoryStore(self.root / 'history')
+        self.config.update(scheduler_db=str(self.root / 'scheduler'), history_db=str(self.root / 'history'),
+                           agent_output_directory=str(self.root), agent_ingress_ports=[8181, 8182])
+        self.agent.gateway = local_tasks.open_gateway(manager, self.config, self.routes, self.url)
+        self.store.create('a', '1', {'job_dir': str(self.root)})
+        task = await self.agent.claim()
+        child, _ = self.store.reserve_child(task['id'], 'key', 'fingerprint')
+        pid = child['prompt_id']
+        folder = self.root / '2026-12-25' / 'alice'
+        folder.mkdir(parents=True)
+        (folder / 'video.mp4').write_bytes(b'shared-video')
+        asset = dict(type='output', subfolder='2026-12-25/alice', filename='video.mp4')
+        records.save(pid, dict(user_id='a', outputs={'77': {'images': [asset]}}), 5)
+        raw = {'text': 'done', 'route': {}, 'artifacts': []}
+
+        async def work(*args, task_environment, **kwargs):
+            url = task_environment['COMFY_TASK_BASE_URL']
+            self.assertNotEqual(url, self.url)
+            headers = {'Authorization': 'Bearer ' + task_environment['COMFY_TASK_TOKEN']}
+            async with ClientSession(headers=headers) as client:
+                async with client.get(url + '/history/' + pid) as response:
+                    self.assertEqual((await response.json())[pid]['outputs']['77']['images'][0], asset)
+                async with client.get(url + '/view', params=asset) as response:
+                    self.assertEqual(await response.read(), b'shared-video')
+                async with client.get(url + '/history/unrelated') as response:
+                    self.assertEqual(response.status, 403)
+            return raw
+
+        with patch.object(service, 'load_config', return_value={}), \
+                patch.object(service, 'resolve_runtime_config', return_value={'timeout': 600}), \
+                patch.object(service, 'AgentWorkerClient') as worker, \
+                patch.object(service, 'deliver', new=AsyncMock(return_value=raw)):
+            worker.return_value.run = work
+            await self.agent.execute(task)
+        saved = self.store.get(task['id'])
+        self.assertEqual(saved['state'], 'completed', saved['error'])

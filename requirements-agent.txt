@@ -9,3 +9,4 @@ aiohttp
 PyJWT
 bcrypt
 filelock
+psutil

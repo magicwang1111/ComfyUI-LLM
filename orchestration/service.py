@@ -29,7 +29,8 @@ class PendingDelivery(Exception):
 
 
 class AgentService:
-    def __init__(self, base_url, secret, client, min_available_memory_mb=0, *, local=None):
+    def __init__(self, base_url, secret, client, min_available_memory_mb=0, *, local=None, gateway=None):
+        self.gateway = gateway
         self.local = local
         self.base_url = base_url.rstrip('/')
         self.secret = secret
@@ -85,7 +86,6 @@ class AgentService:
         config = load_config()
         runtime_config = resolve_runtime_config()
         job = task['job']
-        # Account Manager supplies the URL; use the configured ingress consistently.
         environment = {**task['environment'], 'COMFY_TASK_BASE_URL': self.base_url}
         token = environment['COMFY_TASK_TOKEN']
 
@@ -97,7 +97,12 @@ class AgentService:
             result = task['checkpoint']
             if result is None:
                 worker = AgentWorkerClient(config, timeout=min(runtime_config['timeout'], 42000))
-                result = await worker.run(job, job['job_dir'], on_event=on_event, task_environment=environment)
+                if self.gateway is None:
+                    result = await worker.run(job, job['job_dir'], on_event=on_event, task_environment=environment)
+                else:
+                    async with self.gateway.endpoint(token) as url:
+                        environment['COMFY_TASK_BASE_URL'] = url
+                        result = await worker.run(job, job['job_dir'], on_event=on_event, task_environment=environment)
                 checkpoint = Path(job['job_dir']) / 'agent-worker-result.json'
                 temporary = checkpoint.with_suffix('.tmp')
                 data = json.dumps(result, ensure_ascii=False).encode()
@@ -186,6 +191,7 @@ class AgentService:
             state = 'waiting_for_memory' if self.waiting_for_memory else ('ok' if healthy else 'disconnected')
             body = json.dumps({'status': state, 'running': len(self.running),
                                'task_backend': 'local' if self.local is not None else 'http',
+                               'child_ingress': 'shared' if self.gateway else 'fixed',
                                'min_available_memory_mb': self.min_available_memory_mb}).encode()
             status = b'200 OK' if healthy or self.waiting_for_memory else b'503 Service Unavailable'
             writer.write(b'HTTP/1.1 ' + status + b'\r\nContent-Type: application/json\r\nConnection: close\r\nContent-Length: '
@@ -233,20 +239,22 @@ async def serve(args):
     config_path = manager / 'config.json'
     manager_config = json.loads(config_path.read_text(encoding='utf-8')) if config_path.exists() else {}
     backend = args.task_backend or ('http' if args.secret_file else 'local')
-    local = secret = None
+    local = secret = gateway = None
     if backend == 'local':
-        from .local_tasks import open_tasks
+        from .local_tasks import open_gateway, open_tasks
         local = open_tasks(manager, manager_config, args.base_url)
+        gateway = open_gateway(manager, manager_config, local, args.base_url)
     else:
         secret_file = args.secret_file or manager / manager_config.get('scheduler_secret_file', 'scheduler_secret.txt')
         secret = secret_file.read_text(encoding='utf-8').strip().encode()
         if not secret:
             raise ValueError('Empty Account Manager scheduler secret')
     async with httpx.AsyncClient(timeout=20, trust_env=False) as client:
-        service = AgentService(args.base_url, secret, client, args.min_available_memory_mb, local=local)
+        service = AgentService(args.base_url, secret, client, args.min_available_memory_mb, local=local, gateway=gateway)
         # Bind before claiming any task, so an occupied health port fails without starting work.
         server = await asyncio.start_server(service.health, '127.0.0.1', args.port)
-        LOG.info('Agent service health: http://127.0.0.1:%s; tasks: %s; child ingress: %s', args.port, backend, args.base_url)
+        LOG.info('Agent service health: http://127.0.0.1:%s; tasks: %s; child ingress: %s', args.port, backend,
+                 sorted(gateway.ports) if gateway else args.base_url)
         async with server:
             await service.poll()
 

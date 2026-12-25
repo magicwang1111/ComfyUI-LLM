@@ -33,3 +33,16 @@ def open_tasks(manager, config, base_url):
                        per_user=config.get('agent_concurrency_per_user', 2),
                        pending_per_user=config.get('agent_pending_per_user', 20))
     return routes_type(store, sessions, None, None, SimpleNamespace(port=urlsplit(base_url).port))
+
+
+def open_gateway(manager, config, routes, base_url):
+    from .child_gateway import ChildGateway
+    children = importlib.import_module('_agent_account_manager_utils.agent_children').AgentChildren(
+        routes, manager / config.get('scheduler_db', 'scheduler.sqlite3'),
+        manager / config.get('history_db', 'history.sqlite3'),
+        manager.parent.parent / config.get('agent_output_directory', 'output'),
+    )
+    port = urlsplit(base_url).port
+    defaults = range(8180, 8188) if port in range(8180, 8188) else [port]
+    return ChildGateway(children, config.get('agent_ingress_ports', defaults),
+                        config.get('worker_stale_seconds', 60))
