@@ -131,16 +131,32 @@ function installPanel(node) {
     history.style.maxWidth = "100%";
     const refresh = document.createElement("button");
     refresh.textContent = "任务历史";
-    refresh.onclick = async () => {
+    let before = null;
+    async function loadHistory(append) {
+        if (refresh.disabled) return;
+        refresh.disabled = history.disabled = true;
         try {
-            const tasks = await request(BASE);
-            history.replaceChildren(new Option("选择要查看的任务", ""));
+            const cursor = append && before ? `&before=${encodeURIComponent(before)}` : "";
+            const page = await request(`${BASE}?summary=1${cursor}`, { signal: AbortSignal.timeout(15000) });
+            // Older instances return the original list during rolling upgrades.
+            const tasks = Array.isArray(page) ? page : page.items;
+            if (!append) history.replaceChildren(new Option("选择要查看的任务", ""));
+            else history.lastElementChild?.remove();
+            const known = new Set(Array.from(history.options, option => option.value));
             for (const task of tasks) {
-                history.add(new Option(`${new Date(task.created * 1000).toLocaleString()} ${LABELS[task.state] || task.state} ${task.id.slice(0, 8)}`, task.id));
+                if (!known.has(task.id)) history.add(new Option(`${new Date(task.created * 1000).toLocaleString()} ${LABELS[task.state] || task.state} ${task.id.slice(0, 8)}`, task.id));
             }
+            before = page.next || null;
+            if (before) history.add(new Option("加载更早的任务…", "more"));
+            history.value = "";
         } catch (error) { status.textContent = `历史加载失败：${error.message}`; }
+        finally { refresh.disabled = history.disabled = false; }
+    }
+    refresh.onclick = () => loadHistory(false);
+    history.onchange = () => {
+        if (history.value === "more") { history.value = ""; return loadHistory(true); }
+        if (history.value) node._bindAgentTask(history.value);
     };
-    history.onchange = () => { if (history.value) node._bindAgentTask(history.value); };
     panel.append(status, cancel, recover, refresh, history, log, results);
     const widget = node.addDOMWidget("agent_task_status", "AGENT_TASK_STATUS", panel, {
         getValue: () => "", setValue: () => {},
